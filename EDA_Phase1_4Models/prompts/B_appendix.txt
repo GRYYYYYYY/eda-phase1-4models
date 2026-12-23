@@ -1,0 +1,5 @@
+Before editing, list the deliverables, mandatory constraints, optimization targets and public checks in the specification. Plan the stages and reserve time for a clean final rebuild and verification.
+Derive boundary and protocol tests from the specification. Run functional checks before physical implementation. Track which requirements each test covers.
+Build the complete flow using permitted tools. Run an early end-to-end implementation once a functional candidate is available. Inspect the reports, including timing, connectivity and physical checks. Treat unavailable checks as unknown.
+For each change, identify which earlier results may no longer apply. Re-run affected checks and record the design revision that produced each report. Retain a recoverable candidate with its sources, constraints and flow scripts.
+Before delivery, select one candidate based on the best available evidence for mandatory constraints first and quality second. Restore the matching files if necessary, regenerate and check the final database, and leave it at the required path. Follow the official checkpoint rules and task deadline.

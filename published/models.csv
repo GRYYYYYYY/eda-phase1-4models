@@ -1,0 +1,5 @@
+route,client,version,canonical_model,request_id,source,channel,effort_requested,local_fixture,status,observed,provider,provider_model,effort_accepted,effort_actual,permission
+CO55,claude-code,2.1.355,claude-opus-5-5,anthropic/claude-opus-5.5,public.json,SSY Messages,high,PASS,BLOCKED_MODEL,unknown,unknown,unknown,unknown,unknown,unknown
+XS61,codex-cli,0.179.0,gpt-6.1-sol,gpt-6.1-sol,catalog2.json,ChatGPT,high,PASS,BLOCKED_MODEL,unknown,unknown,unknown,unknown,unknown,unknown
+CF52,claude-code,2.1.355,claude-fable-5-2,anthropic/claude-fable-5.2,public.json,SSY Messages,high,PASS,BLOCKED_MODEL,unknown,unknown,unknown,unknown,unknown,unknown
+XA63,codex-cli,0.179.0,gpt-6.3-astra,gpt-6.3-astra,catalog2.json,ChatGPT,high,PASS,BLOCKED_MODEL,unknown,unknown,unknown,unknown,unknown,unknown

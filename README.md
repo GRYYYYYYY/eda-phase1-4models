@@ -1,0 +1,52 @@
+# EDA Phase 1 · Four-model evaluation
+
+IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Docker calibration. **Offline controls passed. No live model results are available.**
+
+本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。当前公开的是 **2026-12-22 UTC 的离线验证快照**。
+
+## 已验证的结果
+
+| 开发工程 | 空交付终稿质量 | 官方参考解终稿质量 | 参考解 OTQ |
+|---|---:|---:|---:|
+| `gcd` | 0.0000 | 1.0000 | 0.5502 |
+| `axis-arb-mux` | 0.0000 | 1.0000 | 0.5754 |
+| `dds` | 0.0000 | 1.0000 | 0.5584 |
+| `i2c` | 0.0000 | 1.0000 | 0.5334 |
+
+四题合计 **8/8 项对照符合预期**，四份参考解的最终 ODB 摘要与此前的补充实验一致。八项 runner 时间合计 2,814.8 秒，部分任务并行。上游的 `task_passed` 还要求聚合分数达到 1.01，四个参考解均为 `final_qualified=true`、`task_passed=false`。这些数值只用于验证工具链。
+
+[实验报告](docs/RESULTS.md) · [最终八项](published/controls.csv) · [全部 15 次尝试](published/docker.csv) · [裁判摘录](published/judgments.json) · [制品摘要](published/provenance.jsonl)
+
+## 一条命令检查公开快照
+
+从仓库根目录执行。只需 Python 3.10 或更新版本，无需模型账户、网络、Docker 或 GPU。
+
+```bash
+python3 -B check_public.py
+```
+
+该命令校验清单与数据文件摘要，重新生成 96 个槽位和 48 组 A/B 配对，交叉核对对照记录、终稿字段、历史摘要及模拟工具往返。重新运行上游裁判需要单独准备固定版本的 IC-Atlas 和工具镜像，见[复现步骤](docs/REPRODUCE.md)。
+
+## 正式实验排期
+
+| 受测系统 | 客户端 | 候选请求 ID |
+|---|---|---|
+| Claude Fable 5.2 | Claude Code | `anthropic/claude-fable-5.2` |
+| Claude Opus 5.5 | Claude Code | `anthropic/claude-opus-5.5` |
+| GPT-6.3 Astra | Codex CLI | `gpt-6.3-astra` |
+| GPT-6.1 Sol | Codex CLI | `gpt-6.1-sol` |
+
+四个系统均为 `BLOCKED_MODEL`。请求 ID 来自目录记录，真实项目权限、返回型号、提供方路由和用量仍待核实。模拟客户端测试不计入正式槽位。
+
+- 4 个设计 × 4 个系统 × 2 个条件 × 3 次重复，共 96 个槽位。A 使用上游题面，B 只在末尾追加两个换行和[固定检查清单](EDA_Phase1_4Models/prompts/B_appendix.txt)。
+- 每个系统的 12 对中，6 对先 A 后 B，6 对先 B 后 A。首批仅排 GCD 的第一次重复，共 8 个槽位。
+- 真实探针 0/4，首批 0/8，正式实验 0/96，完整配对 0/48。现阶段无法估计模型交付率、误报率或 A/B 差异，也没有模型排名。
+
+[固定清单](EDA_Phase1_4Models/phase1_96.csv) · [模型状态](published/models.csv) · [槽位状态](published/runs.csv) · [配对状态](published/paired.csv) · [分组统计](published/groups.csv)
+
+## 代码与数据边界
+
+- [实验适配器](phase1_4models/adapters.py)、[MCP 中继](phase1_4models/relay.py)、[验收与声明分析](phase1_4models/core.py)、[独立复算](phase1_4models/recount.py)、[CPU Docker 启动器](phase1_4models/cpu_docker/run.sh)。
+- [Qwen4-35B-A3B 数据接口](phase1_4models/configs/qwen_interface.json)只接收另行授权的开放样本索引。商业模型记录限定为 `evaluation_only`。没有开展训练。
+- 公开版只包含四个开发工程的输入摘要和实验记录摘录。原始轨迹、凭据、服务器配置、私有测试、参考解、留出题目清单与模型权重均未上传。
+- 本项目使用 [IC-Atlas 固定提交](https://github.com/UniPat-AI/IC-ATLAS/tree/f3bbecdc3f7805ac51711cc6afc59c52d3067754) 的任务和裁判。上游仓库、容器镜像和工具分别获取，沿用各自的许可与归属说明。

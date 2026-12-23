@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.csv -text
+*.jsonl -text
+EDA_Phase1_4Models/prompts/B_appendix.txt -text

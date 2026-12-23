@@ -1,0 +1,16 @@
+trial,category,runner_s,agent_cpu_s,model_calls,api_cost,subscription_usage,cpu_cost,environment_setup_s,agent_setup_s,agent_execution_s,verifier_s
+gcd-noop-8cf6b1a229e9,diagnostic,68.572,NA,0,NA,NA,NA,46.496446,NA,NA,NA
+gcd-noop-ddb48e08ea06,diagnostic,78.396,1.22,0,NA,NA,NA,28.443603,0.00038,2.770639,21.424634
+gcd-oracle-5a5dd574ed63,diagnostic,84.42,2.89,0,NA,NA,NA,23.714623,0.000636,11.824564,21.719883
+gcd-noop-35a5af354c96,control,83.433,1.16,0,NA,NA,NA,30.589797,0.000435,2.692987,22.376427
+gcd-oracle-a169f69f9435,diagnostic,85.394,3.49,0,NA,NA,NA,24.907407,0.000453,12.864565,21.5045
+gcd-oracle-ab7ce8a59331,control,432.804,8.76,0,NA,NA,NA,30.1547,0.000461,17.382624,357.610312
+axis-arb-mux-noop-cede3f050462,diagnostic,267.386,NA,0,NA,NA,NA,255.036103,NA,NA,NA
+dds-noop-d44a6683d494,diagnostic,NA,NA,0,NA,NA,NA,NA,NA,NA,NA
+i2c-noop-df084a25fa43,diagnostic,NA,NA,0,NA,NA,NA,NA,NA,NA,NA
+axis-arb-mux-noop-df308e8a4f88,control,84.541,1.23,0,NA,NA,NA,31.089037,0.000468,3.001388,23.165557
+axis-arb-mux-oracle-015a27eb04c0,control,373.56,9.75,0,NA,NA,NA,24.805482,0.000432,18.038721,303.124763
+dds-noop-8ef292c83065,control,83.444,1.19,0,NA,NA,NA,31.160526,0.000474,2.738535,22.517594
+i2c-noop-9a6a6b754cc7,control,82.421,1.2,0,NA,NA,NA,30.330747,0.000466,2.726525,22.240803
+i2c-oracle-43d028343013,control,982.85,9.28,0,NA,NA,NA,24.430056,0.00061,17.407348,913.526191
+dds-oracle-d360e1b5201c,control,691.711,9.08,0,NA,NA,NA,23.878262,0.000476,17.295788,623.721249

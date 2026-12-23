@@ -1,0 +1,8 @@
+{
+ "attempt":null, "proof_ref":null, "permission":null, "client_version":null,
+ "requested":null, "observed":null, "provider":null, "provider_model":null,
+ "effort_requested":"high", "effort_accepted":"unknown", "effort_actual":"unknown",
+ "mixed":null, "fallback":null, "tool_return_verified":null, "calls":null,
+ "cost":"NA", "subscription":"NA", "retry_cost":"NA", "acceptance_cost":"NA",
+ "infra_confirmed":false
+}

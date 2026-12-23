@@ -1,0 +1,7 @@
+{
+ "baseline":"Qwen4-35B-A3B", "status":"PENDING", "slot_pool":null, "training_enabled":false,
+ "interface":"qwen.open_candidate", "permitted_scope":["gcd","axis-arb-mux","dds","i2c"],
+ "required":["authorization_ref","training_use","source","design","parent_sha256","public_evidence_ids","remaining_seconds","allowed_action"],
+ "allowed_action":["reverify","continue","repair","rollback"],
+ "excluded":["evaluation_only","private_reasoning","credentials","private_tests","oracle","held_out"]
+}

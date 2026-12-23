@@ -1,0 +1,10 @@
+{
+  "matches": [
+    {
+      "api_name": "anthropic/claude-fable-5.2"
+    },
+    {
+      "api_name": "anthropic/claude-opus-5.5"
+    }
+  ]
+}

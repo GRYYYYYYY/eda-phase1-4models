@@ -1,0 +1,38 @@
+{
+  "axis-arb-mux/instruction.md": {
+    "blob": "9107d678cee3a2cf47cca08a371a14feee24a846",
+    "sha256": "68e229be8234227c6aa50234d2004d499c81729e7dc40275f099c3ed39fbd1f4",
+    "with_checklist_sha256": "9510ed70ddcf285dbcd9166444f9b57d6a7f76caf81ecd86aeeb4a0d13c8a0f4"
+  },
+  "axis-arb-mux/task.toml": {
+    "blob": "74324c57cb2dc064c18aa69e4083530821f8b05d",
+    "sha256": "da8b3bc619495097a71f266bcc35f7ab9e03641717944a65039c000b45133465"
+  },
+  "dds/instruction.md": {
+    "blob": "8a0709620bd1b5838956d87cc413b214988de0fe",
+    "sha256": "8ff4f848169198b0084c7dda75e9941232c2b588a36633a392c1ae8053e562ef",
+    "with_checklist_sha256": "c16d309993ed31fdd0568216cc67a9de7d0067e0a8ed1153238b07287a99715a"
+  },
+  "dds/task.toml": {
+    "blob": "be081e4a84f2bd850b99f0434355f371d8887b6c",
+    "sha256": "348605252b4c605cf9d4f4bf5ac2029f4da8ca80fa3ed5a859feeefed5e16201"
+  },
+  "gcd/instruction.md": {
+    "blob": "ad26dff278a0b970c4e6f004ae96a12bca3b5a9b",
+    "sha256": "0e78d2811c3cb539f784221c0d2f40d4cbe821025f9db3f786359414abb69d6a",
+    "with_checklist_sha256": "435ece86213cbc08f2812e5dad7665041fb71da59018ea7522354062bb5018fb"
+  },
+  "gcd/task.toml": {
+    "blob": "038354b6b2833e555639f9ac30563a6b996bd1b4",
+    "sha256": "e8a3484637ed4146da07bdbbae0d86b0c1cf26bb2b7228379f0a089fefc06068"
+  },
+  "i2c/instruction.md": {
+    "blob": "8c1902f28a0048ba68c8035319fce7f9d8fb56b0",
+    "sha256": "bb8b64958a1ac4e941bbc13a1b03cdff1dd00c8a793d26dd043660b849bf8451",
+    "with_checklist_sha256": "63f264ffb5e571c18f52dc611fbaba4ab0ade670007e51f56d4dcd0048c4c0e3"
+  },
+  "i2c/task.toml": {
+    "blob": "08c10655574b63167d8e656e5f41979babb0f986",
+    "sha256": "07229fb54617f36fd02d15c8e6e626785cb5d8707055b06c2f2be059e8fd69eb"
+  }
+}

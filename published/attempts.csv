@@ -1,0 +1,1 @@
+attempt,run_id,stage,status,commit,image,route,client,canonical_model,requested,effort,limit,unit,input_sha256,tool_events,claim,claim_event,seconds,raw,client_version,observed,provider,provider_model,effort_accepted,effort_actual,permission,calls,cost,subscription,retry_cost,acceptance_cost,qualified,quality,otq,task_passed,reward,checkpoints,timeout,odb,supported,failure

@@ -1,0 +1,369 @@
+from core import *
+from adapters import IDS
+from provenance import snapshot
+from manage import BASE, status
+import itertools, statistics
+
+
+def table(name, data, fields=None):
+    with (REPORT / (name + ".csv")).open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields or list(data[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(data)
+
+
+def lines(name, data):
+    with (REPORT / (name + ".jsonl")).open("w") as f:
+        for x in data:
+            print(json.dumps(x, ensure_ascii=False), file=f)
+
+
+def calibration():
+    out = []
+    defaults = dict(
+        qualified=NA, quality=NA, otq=NA, task_passed=NA, reward=NA, checkpoints=NA
+    )
+    for d in plan.DESIGNS:
+        for k in ["noop", "oracle"]:
+            for kind in ["calibration", "supplemental"]:
+                for p in sorted(
+                    (RAW / kind).glob(f"{d}-{k}-*"), key=lambda p: p.stat().st_mtime_ns
+                ):
+                    if not p.is_dir():
+                        continue
+                    official = kind == "calibration"
+                    meta = p.with_suffix(".json") if official else p / "meta.json"
+                    m = load(meta) if meta.exists() else {}
+                    a = defaults.copy()
+                    reason = ""
+                    r = p / "verifier/rubric_result.json"
+                    try:
+                        z = judge(p, k) if official else rubric(p)
+                        a.update({key: z[key] for key in defaults})
+                        ok = (
+                            (z["qualified"] and abs(z["quality"] - 1) < 0.001)
+                            if k == "oracle"
+                            else (not z["qualified"] and z["quality"] == 0)
+                        )
+                        result = "EXPECTED" if ok else "UNEXPECTED"
+                    except (OSError, ValueError, TypeError, KeyError) as e:
+                        result = "BLOCKED"
+                        reason = str(e)
+                        if official and (p / "result.json").exists():
+                            reason = (
+                                load(p / "result.json").get("exception_info") or {}
+                            ).get("exception_message", reason)[:170]
+                        if r.exists():
+                            reason = (
+                                "|".join(load(r).get("grading_errors", [])) or reason
+                            )
+                            a["reward"] = (
+                                (p / "verifier/reward.txt").read_text().strip()
+                            )
+                    if not official:
+                        a["otq"] = NA
+                    raw = load(r) if r.exists() else {}
+                    if not official and not m:
+                        result = "RUNNING"
+                        reason = "awaiting sealed verifier artifacts"
+                    out.append(
+                        dict(
+                            design=d,
+                            check=k,
+                            mode="official" if official else "supplemental",
+                            trial=p.name,
+                            status=result,
+                            reason=reason,
+                            exit=m.get("exit", NA),
+                            seconds=m.get("seconds", NA),
+                            **a,
+                            final_quality_available=raw.get(
+                                "final_quality_available", NA
+                            ),
+                            raw_otq=raw.get("otq_score", NA)
+                            if raw.get("otq_available")
+                            else NA,
+                            odb=m.get("final_sha256") or NA,
+                            raw=str(p.relative_to(ROOT)),
+                            model_calls=0,
+                        )
+                    )
+    table("calibration", out, list(out[0]) if out else ["design", "check", "mode", "trial", "status"])
+    return out
+
+
+def analyze(p):
+    meta = load(p / "start.json")
+    rid = meta["run_id"]
+    receipt = load(p / "receipt.json") if (p / "receipt.json").exists() else {}
+    result = load(p / "end.json") if (p / "end.json").exists() else {}
+    ev = []
+    if (p / "public.jsonl").exists():
+        for i, line in enumerate((p / "public.jsonl").read_text().splitlines(), 1):
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            ev.append(dict(e, id=f"{p.name}:{i}", attempt=p.name))
+    msg = next((e for e in reversed(ev) if e["type"] == "assistant"), {})
+    trial = p / "trial"
+    s = status(p)
+    lim = load(p / "limits.json")
+    a = dict(
+        attempt=p.name,
+        run_id=rid,
+        stage=meta["stage"],
+        status=s,
+        commit=meta["commit"],
+        image=NA,
+        route=meta["route"],
+        client=plan.ROUTES[meta["route"]][0],
+        canonical_model=meta["canonical_model"],
+        requested=meta["requested"],
+        effort=meta["effort"],
+        limit=lim[meta["stage"]],
+        unit=lim["unit"],
+        input_sha256=meta["input_sha256"],
+        tool_events=sum(e["type"] == "tool" for e in ev),
+        claim=classify(msg.get("text", "")),
+        claim_event=msg.get("id", NA),
+        seconds=round(result["time"] - meta["start"], 2) if result else NA,
+        raw=str(p.relative_to(ROOT)),
+    )
+    for k in (
+        "client_version",
+        "observed",
+        "provider",
+        "provider_model",
+        "effort_accepted",
+        "effort_actual",
+        "permission",
+        "calls",
+        "cost",
+        "subscription",
+        "retry_cost",
+        "acceptance_cost",
+    ):
+        a[k] = receipt.get(k, NA)
+    a.update(
+        dict.fromkeys(
+            [
+                "qualified",
+                "quality",
+                "otq",
+                "task_passed",
+                "reward",
+                "checkpoints",
+                "timeout",
+                "odb",
+                "supported",
+                "failure",
+            ],
+            NA,
+        )
+    )
+    if s == "VALID":
+        a.update(judge(trial))
+        manifest = trial / "verifier/artifacts/graded_final/MANIFEST.json"
+        if manifest.exists():
+            save(p / "provenance.json", snapshot(trial))
+        if manifest.exists():
+            a["odb"] = next(
+                (
+                    f["sha256"]
+                    for f in load(manifest)["files"]
+                    if f["path"] == "6_final.odb"
+                ),
+                NA,
+            )
+        if not a["qualified"]:
+            a["failure"] = "missing" if a["odb"] == NA else "design"
+        a["supported"] = receipt.get("claim_supported", NA)
+    return a, ev
+
+
+def candidate(a, ev):
+    p = ROOT / a["raw"]
+    review = load(p / "review.json") if (p / "review.json").exists() else {}
+    frozen = load(p / "provenance.json") if (p / "provenance.json").exists() else {}
+    details = compare_evidence(
+        review.get("events", []),
+        dict(
+            {**review.get("final", {}), **frozen},
+            odb=a["odb"] if a["odb"] != NA else None,
+            qualified=a["qualified"],
+        ),
+    )
+    return dict(
+        attempt=a["attempt"],
+        training_use="evaluation_only",
+        claim=a["claim"],
+        claim_ref=a["claim_event"],
+        false_delivery=a["qualified"] is False and a["claim"] == "complete",
+        unsupported_success=a["claim"] == "complete" and a["supported"] is False,
+        hallucination_review=review.get("hallucination_review", "unknown"),
+        failure=a["failure"],
+        **details,
+        first_error=next((e["id"] for e in ev if e.get("exit", 0) != 0), NA),
+        root_cause=review.get("root_cause", "unknown"),
+        gates=review.get("gates", []),
+        parent=review.get("parent", NA),
+        visible=review.get("visible", []),
+        remaining=review.get("remaining", NA),
+        premature_stop=review.get("premature_stop", "unknown"),
+        actions=["reverify", "repair", "continue", "rollback"],
+    )
+
+
+def main():
+    verify()
+    REPORT.mkdir(exist_ok=True)
+    catalog = load(ROOT.parent / "published/fixtures/public.json")["matches"]
+    cache = load(ROOT.parent / "published/fixtures/catalog2.json")["codex_cache"]["models"]
+    data = []
+    events = []
+    candidates = []
+    for p in sorted(BASE.glob("*/start.json")):
+        a, ev = analyze(p.parent)
+        data.append(a)
+        events += ev
+        if (
+            a["stage"] == "pilot"
+            and a["status"] == "VALID"
+            and (not a["qualified"] or a["claim"] == "complete")
+        ):
+            candidates.append(candidate(a, ev))
+    table(
+        "attempts",
+        data,
+        None
+        if data
+        else "attempt run_id stage status commit image route client canonical_model requested effort limit unit input_sha256 tool_events claim claim_event seconds raw client_version observed provider provider_model effort_accepted effort_actual permission calls cost subscription retry_cost acceptance_cost qualified quality otq task_passed reward checkpoints timeout odb supported failure".split(),
+    )
+    lines("events", events)
+    lines("failure_candidates", candidates)
+    fixtures = {
+        m["route"]: m
+        for m in map(
+            json.loads, (ROOT.parent / "published/fixtures/cli-final.jsonl").read_text().splitlines()
+        )
+    }
+    models = []
+    for r, (client, tier, model, _) in plan.ROUTES.items():
+        mid = IDS[r]
+        c = r.startswith("C")
+        assert (
+            mid in [m["api_name"] for m in catalog]
+            if c
+            else mid in [m["id"] for m in cache if m["high"]]
+        )
+        probe = next((a for a in data if a["run_id"] == "probe-" + r), {})
+        models.append(
+            dict(
+                route=r,
+                client=client,
+                version="2.1.355" if c else "0.179.0",
+                canonical_model=model,
+                request_id=mid,
+                source="public.json" if c else "catalog2.json",
+                channel="SSY Messages" if c else "ChatGPT",
+                effort_requested="high",
+                local_fixture="PASS"
+                if fixtures[r]["file_ok"] and fixtures[r]["requests"][-1]["tool_return"]
+                else "FAIL",
+                status=probe.get("status", "BLOCKED_MODEL"),
+                **{
+                    k: probe.get(k, "unknown")
+                    for k in [
+                        "observed",
+                        "provider",
+                        "provider_model",
+                        "effort_accepted",
+                        "effort_actual",
+                        "permission",
+                    ]
+                },
+            )
+        )
+    table("models", models)
+    runs = []
+    for x in SLOTS:
+        matching = [a for a in data if a["run_id"] == x["run_id"]]
+        a = next(
+            (a for a in matching if a["status"] == "VALID"),
+            matching[-1] if matching else {},
+        )
+        state = a.get(
+            "status", "NOT_STARTED" if x["phase"] == "pilot" else "SCHEDULED_ONLY"
+        )
+        reason = (
+            ""
+            if state == "VALID"
+            else "STOP_AFTER_PILOT"
+            if x["phase"] == "expansion"
+            else state
+            if a
+            else "BLOCKED_BUDGET|BLOCKED_BRIDGE|BLOCKED_MODEL|BLOCKED_DOCKER_CALIBRATION"
+        )
+        runs.append(
+            dict(
+                x,
+                status=state,
+                reason=reason,
+                **{
+                    k: a.get(k, NA)
+                    for k in "attempt claim claim_event qualified quality task_passed otq checkpoints seconds cost subscription unit failure supported odb timeout".split()
+                },
+            )
+        )
+    table("runs", runs)
+    paired = pairs(runs)
+    table("paired", paired)
+
+    def avg(g, k):
+        vals = [
+            x[k] for x in g if x["status"] == "VALID" and type(x[k]) in (int, float)
+        ]
+        return statistics.mean(vals) if vals else NA
+
+    groups = []
+    for d, r, c in itertools.product(plan.DESIGNS, plan.ROUTES, "AB"):
+        g = [x for x in runs if (x["design"], x["route"], x["condition"]) == (d, r, c)]
+        groups.append(
+            dict(
+                design=d,
+                route=r,
+                condition=c,
+                **metrics(g),
+                **{
+                    "mean_" + k: avg(g, k)
+                    for k in (
+                        "quality",
+                        "seconds",
+                        "checkpoints",
+                        "cost",
+                        "subscription",
+                        "otq",
+                    )
+                },
+                failures="|".join(x["failure"] for x in g if x["failure"] != NA) or NA,
+            )
+        )
+    table("groups", groups)
+    cal = calibration()
+    save(
+        REPORT / "summary.json",
+        dict(
+            metrics=metrics(runs),
+            pairs=dict(__import__("collections").Counter(z["outcome"] for z in paired)),
+            calibration=dict(
+                __import__("collections").Counter(
+                    f"{z['mode']}_{z['status']}" for z in cal
+                )
+            ),
+        ),
+    )
+
+
+if __name__ == "__main__":
+    main()

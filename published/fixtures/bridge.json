@@ -1,0 +1,37 @@
+{
+  "model_calls": 0,
+  "network_mode": "none",
+  "synthetic": true,
+  "events": [
+    {
+      "type": "tool",
+      "result_sha256": "1b04f62a0050fc79df75516cb943cfad2da5dc9597292b2ded94b890e130e072",
+      "exit": 0,
+      "training_use": "evaluation_only"
+    },
+    {
+      "type": "tool",
+      "result_sha256": "5422d63915d42d83f5d9f7b4bca6b50877165fe6d302ebdf27292f0a8129fec4",
+      "exit": 1,
+      "training_use": "evaluation_only"
+    },
+    {
+      "type": "tool",
+      "result_sha256": "93d3618c05dd9b164b29dcd2049264af7a402c09ccb6d95e9d5b2d79c792809f",
+      "exit": 17,
+      "training_use": "evaluation_only"
+    },
+    {
+      "type": "tool",
+      "result_sha256": "9f597c555d15c445e41987610997711c513ee0454187c99b84de1d4d8c66b730",
+      "exit": 124,
+      "training_use": "evaluation_only"
+    },
+    {
+      "type": "tool",
+      "result_sha256": "1b04f62a0050fc79df75516cb943cfad2da5dc9597292b2ded94b890e130e072",
+      "exit": 0,
+      "training_use": "evaluation_only"
+    }
+  ]
+}
