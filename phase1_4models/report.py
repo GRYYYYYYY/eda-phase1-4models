@@ -1,7 +1,9 @@
 from core import *
 from adapters import IDS
 from provenance import snapshot
-from manage import BASE, status
+from manage import BASE, status, calibration_ok
+from decimal import Decimal
+from live import safe
 import itertools, statistics
 
 
@@ -38,6 +40,8 @@ def calibration():
                     reason = ""
                     r = p / "verifier/rubric_result.json"
                     try:
+                        if official and m.get("exit") != 0:
+                            raise ValueError("RUNNER_ERROR")
                         z = judge(p, k) if official else rubric(p)
                         a.update({key: z[key] for key in defaults})
                         ok = (
@@ -54,8 +58,8 @@ def calibration():
                                 load(p / "result.json").get("exception_info") or {}
                             ).get("exception_message", reason)[:170]
                         if r.exists():
-                            reason = (
-                                "|".join(load(r).get("grading_errors", [])) or reason
+                            reason = reason or "|".join(
+                                load(r).get("grading_errors", [])
                             )
                             a["reward"] = (
                                 (p / "verifier/reward.txt").read_text().strip()
@@ -84,11 +88,17 @@ def calibration():
                             if raw.get("otq_available")
                             else NA,
                             odb=m.get("final_sha256") or NA,
-                            raw=str(p.relative_to(ROOT)),
+                            raw=str(
+                                p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
+                            ),
                             model_calls=0,
                         )
                     )
-    table("calibration", out, list(out[0]) if out else ["design", "check", "mode", "trial", "status"])
+    table(
+        "calibration",
+        out,
+        list(out[0]) if out else ["design", "check", "mode", "trial", "status"],
+    )
     return out
 
 
@@ -103,12 +113,17 @@ def analyze(p):
             try:
                 e = json.loads(line)
             except ValueError:
+                ev.append(dict(type="incomplete", id=f"{p.name}:{i}", attempt=p.name))
                 continue
+            if "text" in e:
+                e["text"] = safe(e["text"])
             ev.append(dict(e, id=f"{p.name}:{i}", attempt=p.name))
-    msg = next((e for e in reversed(ev) if e["type"] == "assistant"), {})
+    claim = final_claim(ev)
     trial = p / "trial"
     s = status(p)
-    lim = load(p / "limits.json")
+    if s in ("QUARANTINE", "PENDING_REVIEW", "RUNNING"):
+        receipt = {}
+    lim = load(p / "limits.json") if (p / "limits.json").exists() else {}
     a = dict(
         attempt=p.name,
         run_id=rid,
@@ -121,14 +136,13 @@ def analyze(p):
         canonical_model=meta["canonical_model"],
         requested=meta["requested"],
         effort=meta["effort"],
-        limit=lim[meta["stage"]],
-        unit=lim["unit"],
+        limit=lim.get(meta["stage"], NA),
+        unit=lim.get("unit", NA),
         input_sha256=meta["input_sha256"],
         tool_events=sum(e["type"] == "tool" for e in ev),
-        claim=classify(msg.get("text", "")),
-        claim_event=msg.get("id", NA),
+        **claim,
         seconds=round(result["time"] - meta["start"], 2) if result else NA,
-        raw=str(p.relative_to(ROOT)),
+        raw=str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p),
     )
     for k in (
         "client_version",
@@ -178,7 +192,11 @@ def analyze(p):
             )
         if not a["qualified"]:
             a["failure"] = "missing" if a["odb"] == NA else "design"
-        a["supported"] = receipt.get("claim_supported", NA)
+        details = candidate(a, ev)
+        if details["stale"]:
+            a["supported"] = False
+        elif details["matched"] and not details["unknown"]:
+            a["supported"] = True
     return a, ev
 
 
@@ -219,7 +237,9 @@ def main():
     verify()
     REPORT.mkdir(exist_ok=True)
     catalog = load(ROOT.parent / "published/fixtures/public.json")["matches"]
-    cache = load(ROOT.parent / "published/fixtures/catalog2.json")["codex_cache"]["models"]
+    cache = load(ROOT.parent / "published/fixtures/catalog2.json")["codex_cache"][
+        "models"
+    ]
     data = []
     events = []
     candidates = []
@@ -238,14 +258,38 @@ def main():
         data,
         None
         if data
-        else "attempt run_id stage status commit image route client canonical_model requested effort limit unit input_sha256 tool_events claim claim_event seconds raw client_version observed provider provider_model effort_accepted effort_actual permission calls cost subscription retry_cost acceptance_cost qualified quality otq task_passed reward checkpoints timeout odb supported failure".split(),
+        else "attempt run_id stage status commit image route client canonical_model requested effort limit unit input_sha256 tool_events parser legacy_parser legacy_claim legacy_event claim claim_event claim_text claim_available seconds raw client_version observed provider provider_model effort_accepted effort_actual permission calls cost subscription retry_cost acceptance_cost qualified quality otq task_passed reward checkpoints timeout odb supported failure".split(),
+    )
+    lines(
+        "claims",
+        [
+            {
+                k: a[k]
+                for k in (
+                    "attempt",
+                    "parser",
+                    "claim",
+                    "claim_event",
+                    "claim_text",
+                    "claim_available",
+                    "legacy_parser",
+                    "legacy_claim",
+                    "legacy_event",
+                )
+            }
+            for a in data
+            if a["stage"] == "pilot"
+        ],
     )
     lines("events", events)
     lines("failure_candidates", candidates)
     fixtures = {
         m["route"]: m
         for m in map(
-            json.loads, (ROOT.parent / "published/fixtures/cli-final.jsonl").read_text().splitlines()
+            json.loads,
+            (ROOT.parent / "published/fixtures/cli-final.jsonl")
+            .read_text()
+            .splitlines(),
         )
     }
     models = []
@@ -286,7 +330,34 @@ def main():
             )
         )
     table("models", models)
+    calibrated = calibration_ok()
     runs = []
+
+    def waiting(slot):
+        from manage import limits
+
+        try:
+            limits(slot, "pilot")
+            reasons = []
+        except SystemExit as e:
+            reasons = [
+                "BLOCKED_BRIDGE"
+                if str(e).startswith("BLOCKED_BRIDGE")
+                else "BLOCKED_BUDGET"
+            ]
+        from platform_check import private_proc
+
+        if not private_proc() and "BLOCKED_BRIDGE" not in reasons:
+            reasons.append("BLOCKED_BRIDGE")
+        if not any(
+            a["run_id"] == "probe-" + slot["route"] and a["status"] == "PROBE_OK"
+            for a in data
+        ):
+            reasons.append("BLOCKED_MODEL")
+        if not calibrated:
+            reasons.append("BLOCKED_DOCKER_CALIBRATION")
+        return "|".join(reasons) or "AWAITING_ORDER"
+
     for x in SLOTS:
         matching = [a for a in data if a["run_id"] == x["run_id"]]
         a = next(
@@ -303,7 +374,7 @@ def main():
             if x["phase"] == "expansion"
             else state
             if a
-            else "BLOCKED_BUDGET|BLOCKED_BRIDGE|BLOCKED_MODEL|BLOCKED_DOCKER_CALIBRATION"
+            else waiting(x)
         )
         runs.append(
             dict(
@@ -312,13 +383,59 @@ def main():
                 reason=reason,
                 **{
                     k: a.get(k, NA)
-                    for k in "attempt claim claim_event qualified quality task_passed otq checkpoints seconds cost subscription unit failure supported odb timeout".split()
+                    for k in "attempt claim claim_event claim_available qualified quality task_passed otq checkpoints seconds cost subscription unit failure supported odb timeout".split()
                 },
             )
         )
     table("runs", runs)
     paired = pairs(runs)
     table("paired", paired)
+    # Pilot progress is separate from the complete frozen schedule.
+    progress = []
+    for m in models:
+        route = m["route"]
+        g = [r for r in runs[:8] if r["route"] == route]
+        attempts = [r for r in data if r["route"] == route]
+        used = {r["unit"] for r in attempts}
+
+        def billed(stage, key):
+            values = [r[key] for r in attempts if r["stage"] == stage]
+            if (
+                len(used) != 1
+                or not values
+                or any(type(v) not in (int, float) for v in values)
+            ):
+                return NA
+            return str(sum(Decimal(str(v)) for v in values))
+
+        progress.append(
+            dict(
+                route=route,
+                candidate=m["request_id"],
+                observed=m["observed"],
+                channel=m["channel"],
+                probe=m["status"],
+                probe_attempts=sum(a["stage"] == "probe" for a in attempts),
+                pilot_attempts=sum(a["stage"] == "pilot" for a in attempts),
+                attempted_slots=sum(x["attempt"] != NA for x in g),
+                **metrics(g),
+                condition_order="".join(x["condition"] for x in g),
+                pair=next(
+                    pair["outcome"] for pair in paired[:4] if pair["route"] == route
+                ),
+                unit=next(iter(used)) if len(used) == 1 else NA,
+                probe_cost=billed("probe", "cost"),
+                pilot_cost=billed("pilot", "cost"),
+                probe_subscription=billed("probe", "subscription"),
+                pilot_subscription=billed("pilot", "subscription"),
+                reasons="|".join(
+                    dict.fromkeys(
+                        item for row in g for item in row["reason"].split("|") if item
+                    )
+                ),
+            )
+        )
+    table("phase1_1_status", progress)
 
     def avg(g, k):
         vals = [

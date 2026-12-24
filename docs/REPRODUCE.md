@@ -2,6 +2,10 @@
 
 所有命令从仓库根目录开始。公开快照、当前机器重跑的结果分别保存在 `published/`、`phase1_4models/` 下。请使用独立的私有工作区运行 EDA，保留本机原始输出。以下命令不需要受测模型推理授权。
 
+## Phase 1.1 增量验证
+
+在仓库根目录运行 `python3 -B check_phase11.py` 核对[阶段性结果](PHASE1_1.md)。在完成下方第 2 节的工具和依赖准备后，从 phase1_4models 目录加载 `source env.sh`，再运行 `python -m unittest -v test_phase test_p11 cpu_docker.vm.test_vm`。在新建、无真实授权的副本内执行负对照。新一轮的[虚拟机流程](../phase1_4models/cpu_docker/vm/README.md)需另行准备私有运行环境。
+
 ## 1. 只核对已发布数据
 
 ```bash

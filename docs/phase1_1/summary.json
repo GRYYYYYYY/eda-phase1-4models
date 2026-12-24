@@ -1,0 +1,72 @@
+{
+  "as_of": "2026-12-24",
+  "status": "PARTIAL",
+  "scope": "offline_controls",
+  "upstream": "f3bbecdc3f7805ac51711cc6afc59c52d3067754",
+  "schedule_sha256": "b8c3f28d771c88b524939a3b3f35c101e5f52bf84d6614c232ff437d5b2cdf15",
+  "controls": [
+    {
+      "grading_status": "complete",
+      "final_qualified": false,
+      "final_quality_score": 0.0,
+      "task_passed": false,
+      "task_passed_threshold": 1.01,
+      "verified_history_count": 0,
+      "otq_score": 0.0,
+      "trajectory_horizon_cpu_ns": 1898163000,
+      "control": "noop",
+      "runner_seconds": 114.157,
+      "runner_exit": 0,
+      "checkpoint_cpu_elapsed_ns": []
+    },
+    {
+      "grading_status": "complete",
+      "final_qualified": true,
+      "final_quality_score": 1.0,
+      "task_passed": false,
+      "task_passed_threshold": 1.01,
+      "verified_history_count": 1,
+      "otq_score": 0.5065,
+      "trajectory_horizon_cpu_ns": 11441625000,
+      "control": "oracle",
+      "runner_seconds": 1041.48,
+      "runner_exit": 0,
+      "checkpoint_cpu_elapsed_ns": [
+        5646116000
+      ],
+      "checks": {
+        "functional": [
+          13,
+          13
+        ],
+        "physical": [
+          15,
+          15
+        ],
+        "gate": [
+          115,
+          115
+        ],
+        "drc": 0,
+        "wns_ns": -1.7229671510532854
+      },
+      "odb_sha256": "b3a8f5d066c4f2b1d08978a6a35850bb204ed893160dbd4626067afbfa312cac"
+    }
+  ],
+  "matched_image_layers": 52,
+  "synthetic_bridge_exits": [
+    0,
+    1,
+    17,
+    124,
+    0
+  ],
+  "offline_client_versions": {
+    "ssy": "2.1.355",
+    "chatgpt": "0.179.0"
+  },
+  "model_attempts": 0,
+  "api_paid": "NA",
+  "subscription_usage": "NA",
+  "training": false
+}

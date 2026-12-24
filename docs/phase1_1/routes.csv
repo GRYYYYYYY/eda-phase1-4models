@@ -1,0 +1,5 @@
+route,candidate,observed,probe,probe_attempts,attempted_slots,valid,condition_order,pair
+CO55,anthropic/claude-opus-5.5,unknown,BLOCKED_MODEL,0,0,0,AB,missing
+XS61,gpt-6.1-sol,unknown,BLOCKED_MODEL,0,0,0,BA,missing
+CF52,anthropic/claude-fable-5.2,unknown,BLOCKED_MODEL,0,0,0,BA,missing
+XA63,gpt-6.3-astra,unknown,BLOCKED_MODEL,0,0,0,AB,missing

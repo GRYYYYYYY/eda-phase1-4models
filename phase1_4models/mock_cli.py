@@ -182,6 +182,8 @@ async def test(route):
         srv = await asyncio.start_unix_server(
             Bridge(execute, events.append).call, path=sock
         )
+        last_file = Path(tmp) / "last.txt"
+        last_file.touch(mode=0o600)
         args = sandbox(sock, route) + [
             "--symlink",
             "/claude" if route.startswith("C") else "/codex",
@@ -211,6 +213,9 @@ async def test(route):
                     .with_name("codex-code-mode-host")
                 ),
                 "/codex-code-mode-host",
+                "--bind",
+                str(last_file),
+                "/work/last.txt",
             ]
         if route.startswith("C"):
             args += [
@@ -238,6 +243,7 @@ async def test(route):
                     base + "/v1",
                 ]
                 + codex(IDS[route])[:-1]
+                + ["--output-last-message", "/work/last.txt"]
                 + [
                     "-c",
                     'model_provider="fixture"',
@@ -258,7 +264,26 @@ async def test(route):
                 p.kill()
                 out, err = await p.communicate()
         ok = (app / "output").exists() and (app / "output").read_bytes() == b"phase-ok"
+        from live import parse, terminal_event
+
+        last = {}
+        done = False
+        for line in out.splitlines():
+            event = json.loads(line)
+            if event.get("type") in ("turn.started", "item.started", "item.completed"):
+                done = False
+                last = {}
+            if event.get("type") == "turn.completed":
+                done = True
+            parsed = parse(event)
+            if parsed and parsed["type"] == "assistant":
+                last = parsed
+        confirmed = bool(
+            p.returncode == 0
+            and terminal_event(route, last, done, last_file.read_text())
+        )
         result = dict(
+            terminal_confirmed=confirmed,
             route=route,
             mode="LOCAL_FIXTURE",
             network="loopback-only",
@@ -272,6 +297,7 @@ async def test(route):
             print("fixture failed", route, file=sys.stderr)
         return (
             ok
+            and confirmed
             and p.returncode == 0
             and len(fake.trace) == 2
             and fake.trace[-1]["tool_return"]

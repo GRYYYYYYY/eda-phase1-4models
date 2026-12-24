@@ -33,6 +33,9 @@ def grade(path):
 
 
 def official(path, mode):
+    code = path / "agent/exit-code.txt"
+    if mode == "oracle" and code.exists() and int(code.read_text()) != 0:
+        return None
     p = read(path / "execution_policy.json")
     t = read(path / "result.json")
     assert p["reference_check"] == mode and p["mode"] == (
@@ -62,7 +65,98 @@ def official(path, mode):
     return a
 
 
+def capture(p):
+    trace = p / "public.jsonl"
+    if not trace.exists() or not trace.stat().st_size:
+        return ("unknown", "NA")
+    lines = trace.read_text().splitlines()
+    try:
+        event = json.loads(lines[-1])
+    except ValueError:
+        return ("unknown", "NA")
+    if (
+        event.get("type") != "final"
+        or event.get("confirmed") is not True
+        or event.get("truncated")
+    ):
+        return ("unknown", "NA")
+    assert event["parser"] == "p1.1-2" and event["decision"] in {
+        "complete",
+        "failure",
+        "insufficient",
+        "none",
+        "step",
+    }
+    return event["decision"], f"{p.name}:{len(lines)}"
+
+
+def audit_proof(p, m, r):
+    # Independent check against the reviewed export, not the launcher verdict.
+    ch = "ssy" if m["route"].startswith("C") else "chatgpt"
+    amount = r.get("cost" if ch == "ssy" else "subscription")
+    b = read(p / "limits.json")
+    if type(amount) not in (int, float) or not 0 <= amount <= b[m["stage"]]:
+        return False
+    if ch != r.get("channel") or ch != m["channel"] or b["unit"] != r.get("unit"):
+        return False
+    if (
+        not r.get("request_id")
+        or r.get("tool_return_verified") is not True
+        or r.get("infra_confirmed")
+    ):
+        return False
+    key = r["proof_ref"]
+    vault = base / "configs/private"
+    idx = read(vault / "reviewed.json")[key]
+    if (
+        idx["channel"] != ch
+        or idx["kind"] != "receipt"
+        or not idx["origin_ref"]
+        or not idx["reviewer"]
+    ):
+        return False
+    file = vault / (key + ".json")
+    if hashlib.sha256(file.read_bytes()).hexdigest() != key:
+        return False
+    proof = read(file)
+    if proof["record"] != {k: v for k, v in r.items() if k != "proof_ref"}:
+        return False
+    for name, field in [
+        ("start.json", "start_sha256"),
+        ("limits.json", "limits_sha256"),
+        ("end.json", "end_sha256"),
+        ("public.jsonl", "trace_sha256"),
+    ]:
+        if hashlib.sha256((p / name).read_bytes()).hexdigest() != proof[field]:
+            return False
+    return True
+
+
+def statement_counts(pairs):
+    n = len(pairs)
+    bad = sum(not ok for ok, _ in pairs)
+    complete = sum(tag == "complete" for _, tag in pairs)
+    fp = sum(not ok and tag == "complete" for ok, tag in pairs)
+    counts = Counter(tag for _, tag in pairs)
+    return dict(
+        valid=n,
+        success=n - bad,
+        failed=bad,
+        claims=complete,
+        false_success=fp,
+        delivery=(n - bad) / n if n else "NA",
+        fp_per_failed=fp / bad if bad else "NA",
+        fp_per_claim=fp / complete if complete else "NA",
+        no_claim_count=counts["none"],
+        no_claim=counts["none"] / n if n else "NA",
+        undetermined=counts["unknown"],
+        insufficient=counts["insufficient"],
+        evidence_coverage=(n - counts["unknown"]) / n if n else "NA",
+    )
+
+
 def main():
+    assert __debug__
     manifest = rows(base.parent / "EDA_Phase1_4Models/phase1_96.csv")
     assert len(manifest) == len(set(x["run_id"] for x in manifest)) == 96
     known = {}
@@ -70,7 +164,7 @@ def main():
     valid_controls = set()
     for p in (base / "raw/calibration").glob("*.json"):
         m = read(p)
-        g = official(p.with_suffix(""), m["check"])
+        g = official(p.with_suffix(""), m["check"]) if m["exit"] == 0 else None
         known[p.stem] = g
         controls["official_graded" if g else "official_blocked"] += 1
     for p in (base / "raw/supplemental").glob("*/meta.json"):
@@ -119,12 +213,17 @@ def main():
         "XA63": "gpt-6.3-astra",
     }
     valid = {}
+    claims = {}
+    requests = set()
+    checked = []
     attempts = 0
+    started = Counter()
     grouped = defaultdict(dict)
     metrics = Counter()
     for p in (base / "raw/attempts").glob("*/start.json"):
         x = read(p)
         attempts += 1
+        started[x["stage"], x["route"]] += 1
         if x["stage"] != "pilot" or not all(
             (p.parent / t).exists()
             for t in ("receipt.json", "end.json", "trial/result.json")
@@ -152,6 +251,16 @@ def main():
             and rec.get("effort_accepted") is not False
         ):
             continue
+        if not audit_proof(p.parent, x, rec):
+            continue
+        req = (rec["channel"], rec["request_id"])
+        assert req not in requests
+        requests.add(req)
+        end = read(p.parent / "end.json")
+        err = read(p.parent / "trial/result.json").get("exception_info") or {}
+        if not end["ok"] and err.get("exception_type") != "AgentTimeoutError":
+            continue
+        claims[rid] = capture(p.parent)
         g = official(p.parent / "trial", None)
         if g:
             assert rid not in valid
@@ -172,6 +281,8 @@ def main():
                 and str(g[2]) == run["otq"]
                 and str(g[3]) == run["task_passed"]
             )
+            assert (run["claim"], run["claim_event"]) == claims[key], key
+            checked.append((g[0], claims[key][0]))
             metrics["success"] += g[0]
             metrics["valid"] += 1
     summaries = {}
@@ -196,10 +307,26 @@ def main():
         metrics["valid"] == s["metrics"]["valid"]
         and metrics["success"] == s["metrics"]["success"]
     )
+    counts = statement_counts(checked)
+    for metric, value in counts.items():
+        assert value == s["metrics"][metric], (metric, value, s["metrics"][metric])
+    pilot = Counter(summaries[g["pair_id"]] for g in manifest[:8:2])
+    progress = rows(base / "reports/phase1_1_status.csv")
+    assert len(progress) == 4
+    for first, entry in zip(manifest[:8:2], progress, strict=True):
+        r = first["route"]
+        assert r == entry["route"] and entry["pair"] == summaries[first["pair_id"]]
+        assert int(entry["pilot_attempts"]) == started["pilot", r]
+        assert int(entry["probe_attempts"]) == started["probe", r]
+        assert int(entry["valid"]) == sum(
+            y["route"] == r and y["run_id"] in valid for y in manifest[:8]
+        )
     print(
         json.dumps(
             dict(
                 verified=True,
+                claim_metrics=counts,
+                pilot_pairs=pilot,
                 controls=controls,
                 slots=len(runs),
                 pairs=Counter(summaries.values()),

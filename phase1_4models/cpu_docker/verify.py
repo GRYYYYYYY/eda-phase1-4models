@@ -29,13 +29,18 @@ def check_trial(f, old):
     d, check = m["design"], m["check"]
     assert d in designs and check in ("noop", "oracle")
     assert name == m["trial"] and re.fullmatch(d + "-" + check + "-[a-f0-9]{12}", name)
+    output = "/out/trials"
+    if "target" in m:
+        assert d == "gcd" and m["commit"] == core.plan.PIN
+        assert re.fullmatch(r"[0-9a-f]{64}", m["target"])
+        output = "/repo/phase1_4models/raw/calibration"
     assert m["argv"][1:] == [
         "-m",
         "ic_atlas_harbor.digital.runner",
         "--task",
         "tasks/spec2gds/digital/" + d,
         "--trials-dir",
-        "/out/trials",
+        output,
         "--trial-name",
         name,
         "--check",

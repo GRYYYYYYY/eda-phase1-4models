@@ -2,6 +2,8 @@
 
 2026-12-22 UTC · OFFLINE_READY
 
+本页对应首轮冻结快照。2026-12-24 的单独校准与真实模型进度见 [Phase 1.1 报告](PHASE1_1.md)。
+
 ## 终稿验收
 
 校准按 GCD、其余三题的顺序执行。每题先使用空交付负对照，再使用官方参考解正对照。采用 IC-Atlas 固定提交的原版 Dockerfile、digital.runner 和测试。模型调用数为零。实验环境使用 Docker 28.5.2、Buildx 0.39.1、Compose 2.32.4、Harbor 0.21.0、Python 3.12.16、Yosys 0.67+post、OpenROAD 26Q3-528-g20d2d5c16e 与 SKY130 HD。

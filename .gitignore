@@ -29,3 +29,11 @@
 *.tar*
 *.zip
 *.safetensors
+**/configs/private/
+**/configs/*receipt.local.json
+
+/phase1_4models/.venv
+/phase1_4models/atlas
+
+# Private working report contains notebook IDs and paths to raw evidence.
+/PHASE1_1.md

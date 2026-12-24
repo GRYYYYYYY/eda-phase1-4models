@@ -2,9 +2,17 @@
 
 IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Docker calibration. **Offline controls passed. No live model results are available.**
 
-本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。当前公开的是 **2026-12-22 UTC 的离线验证快照**。
+本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
-## 已验证的结果
+## Phase 1.1 进度 · 2026-12-24 UTC
+
+**部分完成。** 34 项回归测试通过。独立 Linux 虚拟机中的 GCD 空交付与参考解均符合预期，重启后校准复核通过。参考解终稿质量为 1，OTQ 为 0.5065。两条客户端通道仅经过断网测试。真实模型探针 0/4，首批 GCD 0/8，有效配对 0/4。尚无真实模型成绩。
+
+[任务核对与卡点](docs/PHASE1_1.md) · [脱敏结果](docs/phase1_1/summary.json) · [回执和授权](docs/PHASE1_1_ACCESS.md) · [虚拟机复现](phase1_4models/cpu_docker/vm/README.md)
+
+运行 `python3 -B check_phase11.py` 可校验本批公开数据与冻结排期，并复算参考解的 OTQ。下表保留首轮快照，不同运行环境的计时分数不能直接合并。
+
+## Phase 1 离线快照 · 2026-12-22 UTC
 
 | 开发工程 | 空交付终稿质量 | 官方参考解终稿质量 | 参考解 OTQ |
 |---|---:|---:|---:|

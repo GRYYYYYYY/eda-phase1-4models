@@ -1,7 +1,33 @@
 {
-  "approved": false, "concurrency": 1, "record": null, "routes": {},
+  "approved": false,
+  "concurrency": 1,
+  "record": {
+    "ssy": null,
+    "chatgpt": null
+  },
+  "routes": {},
   "channels": {
-    "ssy":{"unit":null,"probe":null,"pilot":null,"total":null,"meter":null,"external_hard_stop":false,"netns":null,"egress_verified":false},
-    "chatgpt":{"unit":null,"probe":null,"pilot":null,"total":null,"meter":null,"external_hard_stop":false,"netns":null,"egress_verified":false}
+    "ssy": {
+      "unit": null,
+      "probe": null,
+      "pilot": null,
+      "total": null,
+      "meter": null,
+      "external_hard_stop": false,
+      "netns": null,
+      "egress_verified": false,
+      "remaining": null
+    },
+    "chatgpt": {
+      "unit": null,
+      "probe": null,
+      "pilot": null,
+      "total": null,
+      "meter": null,
+      "external_hard_stop": false,
+      "netns": null,
+      "egress_verified": false,
+      "remaining": null
+    }
   }
 }

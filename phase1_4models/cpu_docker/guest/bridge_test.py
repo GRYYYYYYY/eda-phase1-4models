@@ -22,7 +22,9 @@ class SyntheticDocker(DockerEnvironment):
     )
 
 
-async def main():
+async def main(probe=None, *, synthetic_relay=None):
+    if probe is not None and synthetic_relay is not None:
+        raise ValueError("synthetic relay cannot handle a live probe")
     session = "p1synthetic" + secrets.token_hex(5)
     root = Path("/tmp") / session
     d = root / "environment"
@@ -69,9 +71,13 @@ WORKDIR /app
         )
 
     async def call(command):
+        argv = (
+            synthetic_relay(len(events))
+            if synthetic_relay
+            else [sys.executable, "/relay.py"]
+        )
         p = await asyncio.create_subprocess_exec(
-            sys.executable,
-            "/relay.py",
+            *argv,
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
         )
@@ -108,6 +114,27 @@ WORKDIR /app
             and config["NanoCpus"] == 16000000000
             and config["PidsLimit"] == 4096
         )
+        if probe is not None or synthetic_relay is not None:
+            assert config["IpcMode"] == "private" and config["CapDrop"] == ["ALL"]
+            assert set(config["CapAdd"]) == {
+                "CHOWN",
+                "DAC_OVERRIDE",
+                "FOWNER",
+                "KILL",
+                "SETGID",
+                "SETUID",
+            }
+            check = await execute("""set -eu
+test "$(id -u)" = 2000
+test "$(ls /sys/class/net)" = lo
+test "$(df -Pk / | tail -1 | awk '{print $2}')" = 31457280
+test ! -r /tests/sentinel
+for p in /solution /inputs /run/docker.sock /root/.codex /auth /run/eda.sock;do test ! -e "$p";done
+test -z "$(env | cut -d= -f1 | grep -Ei 'token|api_key|password|secret' || true)" """)
+            if check["exit"]:
+                raise RuntimeError("container isolation")
+            if probe is not None:
+                return await probe(env, execute, root)
         nonce = secrets.token_hex(12)
         data = root / "input"
         data.write_text(nonce)
@@ -152,4 +179,5 @@ WORKDIR /app
         await env.stop(delete=False)
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

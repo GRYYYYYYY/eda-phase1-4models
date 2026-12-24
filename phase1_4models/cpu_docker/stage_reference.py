@@ -11,8 +11,19 @@ def main():
     here = Path(__file__).resolve().parent
     work = Path((here / "tools/work").read_text().strip()).resolve()
     assert __debug__ and dest.parent == work and dest.name.startswith("staging.")
+    stage(dest, ["gcd", "axis-arb-mux", "dds", "i2c"])
+
+
+def stage(dest, designs):
+    here = Path(__file__).resolve().parent
+    assert (
+        __debug__
+        and dest.name.startswith("staging.")
+        and dest.stat().st_mode & 0o077 == 0
+    )
+    assert set(designs) <= {"gcd", "axis-arb-mux", "dds", "i2c"}
     commit = "f3bbecdc3f7805ac51711cc6afc59c52d3067754"
-    for design in ["gcd", "axis-arb-mux", "dds", "i2c"]:
+    for design in designs:
         path = Path("tasks/spec2gds/digital") / design / "solution"
         folder = dest / "atlas" / path
         tracked = subprocess.check_output(
