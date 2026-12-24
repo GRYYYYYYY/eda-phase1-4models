@@ -10,6 +10,10 @@ export P=$(cd "$B/../.." && pwd)
 mkdir -m 700 "$V"
 : "${REMOTE:?Set REMOTE to the docker2-only QZ helper directory}"
 cp -r "$REMOTE" "$V/remote"
+if [[ ${P11_METADATA_ONLY:-0} == 1 ]]; then
+  cp "$B/metadata_host.py" "$V/"
+  cp /etc/ssl/certs/ca-certificates.crt "$V/trusted.crt"
+fi
 L=$(mktemp -d /tmp/atlasvm.XXXXXXXX)
 echo "$L" >"$V/local"
 cd "$L"

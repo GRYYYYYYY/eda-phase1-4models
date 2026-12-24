@@ -1,7 +1,7 @@
 {
   "as_of": "2026-12-24",
   "status": "PARTIAL",
-  "scope": "offline_controls",
+  "scope": "offline_controls_and_metadata",
   "upstream": "f3bbecdc3f7805ac51711cc6afc59c52d3067754",
   "schedule_sha256": "b8c3f28d771c88b524939a3b3f35c101e5f52bf84d6614c232ff437d5b2cdf15",
   "controls": [
@@ -68,5 +68,52 @@
   "model_attempts": 0,
   "api_paid": "NA",
   "subscription_usage": "NA",
-  "training": false
+  "training": false,
+  "unit_tests_passed": 43,
+  "client_loopback": {
+    "mode": "LOCAL_FIXTURE",
+    "cases": [
+      {
+        "route": "CO55",
+        "client": "claude",
+        "mock_requests": 2,
+        "tool_return": true,
+        "confirmed": true
+      },
+      {
+        "route": "XS61",
+        "client": "codex",
+        "mock_requests": 2,
+        "tool_return": true,
+        "confirmed": true
+      },
+      {
+        "route": "CF52",
+        "client": "claude",
+        "mock_requests": 2,
+        "tool_return": true,
+        "confirmed": true
+      },
+      {
+        "route": "XA63",
+        "client": "codex",
+        "mock_requests": 2,
+        "tool_return": true,
+        "confirmed": true
+      }
+    ],
+    "provider_requests": 0
+  },
+  "anonymous_metadata": {
+    "mode": "METADATA_ONLY",
+    "anonymous_catalog": [
+      "anthropic/claude-opus-5.5",
+      "anthropic/claude-fable-5.2"
+    ],
+    "balance_no_auth": 401,
+    "denied": 4,
+    "metadata_gets": 2,
+    "model_calls": 0,
+    "permission": "unknown"
+  }
 }

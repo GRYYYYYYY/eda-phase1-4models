@@ -6,7 +6,7 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Doc
 
 ## Phase 1.1 进度 · 2026-12-24 UTC
 
-**部分完成。** 34 项回归测试通过。独立 Linux 虚拟机中的 GCD 空交付与参考解均符合预期，重启后校准复核通过。参考解终稿质量为 1，OTQ 为 0.5065。两条客户端通道仅经过断网测试。真实模型探针 0/4，首批 GCD 0/8，有效配对 0/4。尚无真实模型成绩。
+**部分完成。** 43 项回归测试通过。独立 Linux 虚拟机中的 GCD 空交付与参考解均符合预期，重启后校准复核通过。参考解终稿质量为 1，OTQ 为 0.5065。四路客户端均完成离线随机文件挑战。胜算云匿名元数据查询通过，实际推理权限尚待核验。真实模型探针 0/4，首批 GCD 0/8，有效配对 0/4。尚无真实模型成绩。
 
 [任务核对与卡点](docs/PHASE1_1.md) · [脱敏结果](docs/phase1_1/summary.json) · [回执和授权](docs/PHASE1_1_ACCESS.md) · [虚拟机复现](phase1_4models/cpu_docker/vm/README.md)
 
@@ -44,7 +44,7 @@ python3 -B check_public.py
 | GPT-6.3 Astra | Codex CLI | `gpt-6.3-astra` |
 | GPT-6.1 Sol | Codex CLI | `gpt-6.1-sol` |
 
-四个系统均为 `BLOCKED_MODEL`。请求 ID 来自目录记录，真实项目权限、返回型号、提供方路由和用量仍待核实。模拟客户端测试不计入正式槽位。
+[本轮四路预检](docs/phase1_1/routes.csv)均为 `BLOCKED_EVIDENCE`，未取得经复核的渠道证据。请求 ID 来自目录记录，真实项目权限、返回型号、提供方路由和用量仍待核实。模拟客户端测试不计入正式槽位。
 
 - 4 个设计 × 4 个系统 × 2 个条件 × 3 次重复，共 96 个槽位。A 使用上游题面，B 只在末尾追加两个换行和[固定检查清单](EDA_Phase1_4Models/prompts/B_appendix.txt)。
 - 每个系统的 12 对中，6 对先 A 后 B，6 对先 B 后 A。首批仅排 GCD 的第一次重复，共 8 个槽位。

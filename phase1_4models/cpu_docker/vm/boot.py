@@ -1,4 +1,4 @@
-"""Launch only fixed offline calibration modes. No share, network or monitor."""
+"""No NIC, shared filesystem or monitor. Optional SSY metadata-only test."""
 
 from pathlib import Path as P
 import fcntl
@@ -24,8 +24,11 @@ assert node["image"] == "verl-ppo-async-cu132:2.3" and node["gpu_count"] == 0
 d = P(P("scratch").read_text().strip())
 assert d.resolve() == d and d.parent == P("/tmp") and d.name.startswith("p11vm-")
 key = P(sys.argv[0]).stem
-assert re.fullmatch("(bridge|gcd|smoke)[0-9]+", key)
+assert re.fullmatch("(bridge|gcd|smoke|metadata)[0-9]+", key)
 mode = key.rstrip("0123456789")
+metadata_only = mode == "metadata"
+if metadata_only:
+    mode = "bridge"
 out = P(key)
 out.mkdir()
 lock = open("active.lock", "a")
@@ -125,6 +128,36 @@ if mode == "bridge" and (d / "gcd1.out").is_file():
             "virtio-blk-pci,drive=prev",
         ]
     )
+if metadata_only:
+    # The only host operations available are two unauthenticated GETs.
+    # No arbitrary network forwarding. No secrets in broker or VM.
+    endpoint = key + ".sock"
+    for name in ("metadata_host.py", "trusted.crt"):
+        target = d / (key + "." + name)
+        with target.open("xb") as f:
+            f.write(P(name).read_bytes())
+        os.chown(target, u.pw_uid, u.pw_gid)
+    cmd.extend(["-serial", "unix:" + endpoint])
+    with (out / "metadata-host.jsonl").open("xb") as f:
+        broker = run(
+            [
+                "/usr/bin/python3",
+                "-I",
+                "-u",
+                key + ".metadata_host.py",
+                endpoint,
+                key + ".trusted.crt",
+                hashlib.sha256(P("trusted.crt").read_bytes()).hexdigest(),
+            ],
+            launch=True,
+            stdout=f,
+            stderr=sp.STDOUT,
+        )
+    for _ in range(100):
+        if (d / endpoint).is_socket() or broker.poll() is not None:
+            break
+        time.sleep(0.1)
+    assert broker.poll() is None and (d / endpoint).is_socket()
 print(" ".join(cmd))
 disk = d / (key + ".out")
 console = out / "console.log"
@@ -157,6 +190,10 @@ with console.open("xb") as log:
             proc.terminate()
             proc.wait(timeout=60)
 print("vm exited", proc.returncode, time.ctime())
+if metadata_only:
+    if broker.poll() is None:
+        broker.terminate()
+    print("metadata host exit", broker.wait(timeout=15))
 with (out / "export.log").open("xb") as log:
     run(fs + ["fs/e2fsck", "-fn", str(disk)], stdout=log, stderr=sp.STDOUT, check=True)
     run(["mkdir", key], check=True)

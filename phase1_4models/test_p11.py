@@ -241,15 +241,45 @@ class SyntheticReceipts(unittest.TestCase):
                 canonical_model=x["canonical_model"],
                 requested=IDS[route],
                 commit=core.plan.PIN,
-                input_sha256=x["user_prompt_sha256"],
+                input_sha256=x["user_prompt_sha256"]
+                if pilot
+                else core.plan.sha(manage.PROBE_PROMPT),
                 start=1,
                 effort="high",
             ),
         )
         save(p / "limits.json", dict(probe=1, pilot=10, unit="mock", meter="meter"))
-        save(p / "end.json", dict(time=2, ok=True))
-        save(p / "probe_check.json", dict(match=True))
+        digest = core.plan.sha(b"synthetic-only")
+        save(
+            p / "probe_check.json",
+            dict(
+                match=True,
+                input_sha256=digest,
+                file_sha256=core.plan.sha((digest + "\n").encode()),
+            ),
+        )
+        save(
+            p / "end.json",
+            dict(
+                time=2, ok=True, probe_check_sha256=receipts.pin(p / "probe_check.json")
+            ),
+        )
         (p / "public.jsonl").write_text(json.dumps(dict(type="tool", exit=0)) + "\n")
+        if not pilot:
+            with (p / "public.jsonl").open("a") as f:
+                print(
+                    json.dumps(
+                        dict(
+                            type="final",
+                            confirmed=True,
+                            text=digest,
+                            decision="none",
+                            parser=core.PARSER_VERSION,
+                            source="claude" if ch == "ssy" else "codex",
+                        )
+                    ),
+                    file=f,
+                )
         r = dict(
             attempt=p.name,
             request_id="mock-" + key,
@@ -283,6 +313,31 @@ class SyntheticReceipts(unittest.TestCase):
         self.assertRaises(receipts.Mismatch, receipts.install, self.p, self.file)
         (self.p / "public.jsonl").write_text("")
         self.assertEqual(manage.status(self.p), "QUARANTINE")
+
+    def test_infra_probe_never_qualifies(self):
+        self.r["infra_confirmed"] = True
+        self.sign(self.p, self.r)
+        receipts.install(self.p, self.file)
+        self.assertEqual(manage.status(self.p), "PROBE_FAILED")
+
+    def test_probe_evidence_replaced(self):
+        receipts.install(self.p, self.file)
+        save(self.p / "probe_check.json", dict(match=True, changed=True))
+        self.assertEqual(manage.status(self.p), "PROBE_FAILED")
+
+    def test_only_probe_authorized_and_credential_hold(self):
+        a = dict(
+            approved=True,
+            concurrency=1,
+            routes=IDS,
+            channels={"ssy": {}},
+            stages=["probe"],
+        )
+        with self.assertRaisesRegex(receipts.Pending, "scope"):
+            receipts.authorize(self.base, core.SLOTS[0], "pilot", a)
+        save(self.vault / "credential-hold.json", dict(hold=True))
+        with self.assertRaisesRegex(receipts.Pending, "rotation"):
+            receipts.authorize(self.base, core.SLOTS[0], "probe", a)
 
     def test_changed_limits(self):
         save(
@@ -334,6 +389,79 @@ class SyntheticReceipts(unittest.TestCase):
         self.sign(p, r)
         self.assertRaises(receipts.Mismatch, receipts.install, p, self.file)
 
+    def test_preflight_distinguishes_missing_review_and_scope(self):
+        config = self.root / "authorization.json"
+        with (
+            patch.object(manage, "AUTH", config),
+            patch.object(manage, "BASE", self.base),
+        ):
+            for slot in (core.SLOTS[0], core.SLOTS[2]):
+                ch = manage.channel(slot["route"])
+                save(
+                    config,
+                    dict(
+                        approved=True,
+                        stages=["probe"],
+                        concurrency=1,
+                        routes=IDS,
+                        record={ch: None},
+                        channels={ch: dict(probe=1, pilot=None, total=2)},
+                    ),
+                )
+                with self.assertRaisesRegex(SystemExit, "BLOCKED_EVIDENCE"):
+                    manage.limits(slot, "probe")
+                with self.assertRaisesRegex(SystemExit, "BLOCKED_SCOPE"):
+                    manage.limits(slot, "pilot")
+
+    def test_local_probe_reservations_both_channels(self):
+        for slot in (core.SLOTS[0], core.SLOTS[2]):
+            ch = manage.channel(slot["route"])
+            pending = self.root / ("new-" + ch)
+            pending.mkdir()
+            cfg = dict(
+                probe=5 if ch == "ssy" else 1,
+                pilot=None,
+                total=10 if ch == "ssy" else 2,
+                remaining=10 if ch == "ssy" else 2,
+                meter="synthetic",
+                unit="mock",
+                netns="ns",
+                egress_verified=True,
+                external_hard_stop=False,
+                allow_purchases=False,
+            )
+            grant = dict(
+                limits=cfg,
+                expires_at=4102444800,
+                routes=IDS,
+                meter_ref="mock",
+                egress_ref="mock",
+                credential_review_ref="synthetic",
+                network="network",
+                target="target",
+            )
+            auth = dict(
+                approved=True,
+                concurrency=1,
+                routes=IDS,
+                record={ch: self.attest(grant, "grant", ch)},
+                channels={ch: cfg},
+                stages=["probe"],
+            )
+            with (
+                patch("platform_check.platform_id", return_value="target"),
+                patch("platform_check.network_id", return_value="network"),
+            ):
+                self.assertEqual(
+                    receipts.authorize(pending, slot, "probe", auth)["probe"],
+                    cfg["probe"],
+                )
+                with self.assertRaises(receipts.OutsideScope):
+                    receipts.authorize(pending, slot, "pilot", auth)
+                (pending / "unsettled").mkdir()
+                with self.assertRaisesRegex(receipts.Pending, "unsettled"):
+                    receipts.authorize(pending, slot, "probe", auth)
+
     def test_budget(self):
         receipts.install(self.p, self.file)
         b = dict(
@@ -343,18 +471,16 @@ class SyntheticReceipts(unittest.TestCase):
             total=11,
             unit="mock",
             meter="meter",
-            external_hard_stop=True,
             egress_verified=True,
             netns="mock",
         )
 
-        def authorize(**changes):
+        def authorize(same_snapshot=False, **changes):
             limits = dict(b, **changes)
             g = dict(
                 limits=limits,
                 expires_at=4102444800,
                 routes=IDS,
-                hard_stop_ref="mock",
                 credential_review_ref="synthetic",
                 meter_ref="mock",
                 egress_ref="mock",
@@ -368,6 +494,13 @@ class SyntheticReceipts(unittest.TestCase):
                 record=dict(ssy=self.attest(g, "grant", "ssy")),
                 routes=IDS,
             )
+            if same_snapshot:
+                save(
+                    self.p / "limits.json",
+                    dict(limits, grant_sha256=a["record"]["ssy"]),
+                )
+                self.sign(self.p, self.r)
+                save(self.p / "receipt.json", self.r)
             return receipts.authorize(self.base, core.SLOTS[0], "pilot", a)
 
         with (
@@ -377,8 +510,19 @@ class SyntheticReceipts(unittest.TestCase):
             self.assertEqual(authorize()["pilot"], 10)
             self.assertRaises(receipts.Pending, authorize, remaining=9)
             self.assertRaises(receipts.Pending, authorize, total=10.99)
-            self.assertRaises(receipts.Pending, authorize, external_hard_stop=False)
-            self.assertRaises(receipts.Pending, authorize, egress_verified=False)
+            self.assertEqual(authorize(external_hard_stop=False)["pilot"], 10)
+            self.assertRaises(
+                receipts.Pending, authorize, external_hard_stop=False, total=10.99
+            )
+            self.assertRaises(
+                receipts.Pending, authorize, external_hard_stop=False, remaining=9
+            )
+            self.assertRaises(receipts.Mismatch, authorize, egress_verified=False)
+            self.assertRaises(receipts.Mismatch, authorize, netns=None)
+            self.assertEqual(authorize(same_snapshot=True, remaining=10.4)["pilot"], 10)
+            with self.assertRaisesRegex(receipts.Pending, "balance exhausted"):
+                authorize(same_snapshot=True, remaining=10.39)
+            self.assertEqual(authorize(remaining=10)["pilot"], 10)
 
     def test_timeout_progress(self):
         p, r = self.make(0, True)
@@ -400,6 +544,8 @@ class SyntheticReceipts(unittest.TestCase):
         (work / "configs").symlink_to(self.root / "configs", target_is_directory=True)
         (self.root / core.PACK.name).symlink_to(core.PACK, target_is_directory=True)
         receipts.install(self.p, self.file)
+        sub, _ = self.make(2)
+        receipts.install(sub, self.file)
         for i in range(2):
             p, r = self.make(i, True)
             message = live.parse(
@@ -466,6 +612,18 @@ class SyntheticReceipts(unittest.TestCase):
             self.assertEqual(result["pilot_pairs"], {"B_only": 1, "missing": 3})
             self.assertEqual(result["claim_metrics"]["fp_per_claim"], 0.5)
             self.assertEqual(result["claim_metrics"]["fp_per_failed"], 1)
+            self.assertEqual(result["verified_probe_routes"], ["CO55", "XS61"])
+            self.assertEqual(result["settlements"]["XS61"]["probe_subscription"], "0.5")
+            self.assertEqual(result["settlements"]["XS61"]["probe_cost"], "NA")
+            self.assertEqual(result["settlements"]["CO55"]["pilot_cost"], "0.8")
+            status_file = work / "reports/phase1_1_status.csv"
+            old = status_file.read_bytes()
+            for original, wrong in [(b"PROBE_OK", b"BLOCKED_MODEL"), (b"0.8", b"0.9")]:
+                self.assertIn(original, old)
+                status_file.write_bytes(old.replace(original, wrong))
+                with self.assertRaises(AssertionError):
+                    recount.main()
+                status_file.write_bytes(old)
             # An incorrect tally must halt the independent check.
             f = work / "reports/summary.json"
             summary = load(f)

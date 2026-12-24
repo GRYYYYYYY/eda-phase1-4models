@@ -292,6 +292,24 @@ def main():
             .splitlines(),
         )
     }
+
+    def preflight(slot, stage):
+        from manage import limits
+
+        try:
+            limits(slot, stage)
+        except SystemExit as e:
+            code = str(e).partition(":")[0]
+            if code not in {
+                "BLOCKED_BRIDGE",
+                "BLOCKED_SCOPE",
+                "BLOCKED_EVIDENCE",
+                "BLOCKED_BUDGET",
+            }:
+                raise
+            return code
+        return None
+
     models = []
     for r, (client, tier, model, _) in plan.ROUTES.items():
         mid = IDS[r]
@@ -302,6 +320,10 @@ def main():
             else mid in [m["id"] for m in cache if m["high"]]
         )
         probe = next((a for a in data if a["run_id"] == "probe-" + r), {})
+        slot = next(x for x in SLOTS[:8] if x["route"] == r)
+        probe_status = (
+            probe["status"] if probe else preflight(slot, "probe") or "NOT_STARTED"
+        )
         models.append(
             dict(
                 route=r,
@@ -315,7 +337,7 @@ def main():
                 local_fixture="PASS"
                 if fixtures[r]["file_ok"] and fixtures[r]["requests"][-1]["tool_return"]
                 else "FAIL",
-                status=probe.get("status", "BLOCKED_MODEL"),
+                status=probe_status,
                 **{
                     k: probe.get(k, "unknown")
                     for k in [
@@ -334,17 +356,8 @@ def main():
     runs = []
 
     def waiting(slot):
-        from manage import limits
-
-        try:
-            limits(slot, "pilot")
-            reasons = []
-        except SystemExit as e:
-            reasons = [
-                "BLOCKED_BRIDGE"
-                if str(e).startswith("BLOCKED_BRIDGE")
-                else "BLOCKED_BUDGET"
-            ]
+        decision = preflight(slot, "pilot")
+        reasons = [decision] if decision else []
         from platform_check import private_proc
 
         if not private_proc() and "BLOCKED_BRIDGE" not in reasons:

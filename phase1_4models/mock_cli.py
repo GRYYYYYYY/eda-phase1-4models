@@ -63,7 +63,10 @@ class Fake(http.server.BaseHTTPRequestHandler):
                 effort=(req.get("reasoning") or req.get("output_config") or {}).get(
                     "effort"
                 ),
-                tool_return="phase-ok" in json.dumps(req) if count else False,
+                tool_return=getattr(self.server, "expected", "phase-ok")
+                in json.dumps(req)
+                if count
+                else False,
                 system_sha256=sha(json.dumps(sysdata).encode()),
             )
         )
@@ -83,7 +86,8 @@ class Fake(http.server.BaseHTTPRequestHandler):
             )
 
         call = not count
-        args = {"command": "cat input | tee output"}
+        args = {"command": getattr(self.server, "command", "cat input | tee output")}
+        reply = getattr(self.server, "reply", "fixture done")
         if self.path.endswith("/messages"):
             msg = dict(
                 id="msg_abc" + str(count),
@@ -111,7 +115,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
                 index=0,
                 delta=dict(type="input_json_delta", partial_json=json.dumps(args))
                 if call
-                else dict(type="text_delta", text="fixture done"),
+                else dict(type="text_delta", text=reply),
             )
             emit("content_block_stop", index=0)
             emit(
@@ -146,9 +150,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
                     type="message",
                     role="assistant",
                     id="msg_1",
-                    content=[
-                        dict(type="output_text", text="fixture done", annotations=[])
-                    ],
+                    content=[dict(type="output_text", text=reply, annotations=[])],
                 )
             )
             emit("response.output_item.added", output_index=0, item=item)

@@ -22,6 +22,14 @@ class Pending(ValueError):
     pass
 
 
+class MissingReview(Pending):
+    pass
+
+
+class OutsideScope(Pending):
+    pass
+
+
 class Mismatch(ValueError):
     pass
 
@@ -215,28 +223,37 @@ def authorize(base, x, stage, auth):
         or auth["routes"].get(route) != IDS[route]
     ):
         raise Pending("no grant")
-    grant = reviewed(auth["record"][ch], "grant", ch)
+    if stage not in ("probe", "pilot") or stage not in auth.get(
+        "stages", ["probe", "pilot"]
+    ):
+        raise OutsideScope("stage outside approved scope")
+    hold = PRIVATE / "credential-hold.json"
+    if ch == "ssy" and hold.exists() and load(hold).get("hold") is not False:
+        raise Pending("credential rotation required")
+    try:
+        grant = reviewed(auth["record"][ch], "grant", ch)
+    except Pending as exc:
+        raise MissingReview("channel evidence unavailable") from exc
     if (
         grant["limits"] != b
         or grant["routes"].get(route) != IDS[route]
         or amount(grant["expires_at"]) <= Decimal(str(time.time()))
     ):
         raise Pending("stale grant")
+    if not grant["meter_ref"] or not b["meter"] or not b["unit"]:
+        raise Pending("meter missing")
     if (
-        not grant["hard_stop_ref"]
-        or not grant["meter_ref"]
-        or not grant["egress_ref"]
-        or not b["meter"]
-        or not b["unit"]
-        or b["external_hard_stop"] is not True
-        or b["egress_verified"] is not True
+        not grant.get("egress_ref")
+        or b.get("egress_verified") is not True
+        or not b.get("netns")
     ):
-        raise Pending("controls missing")
+        raise Mismatch("unverified egress")
     cap = amount(b[stage])
     if not cap or amount(b["remaining"]) < cap:
         raise Pending("insufficient quota")
     reserved = Decimal(0)
     settled = Decimal(0)
+    spent_since_snapshot = Decimal(0)
     for p in base.iterdir():
         if not p.is_dir():
             continue
@@ -249,11 +266,16 @@ def authorize(base, x, stage, auth):
         if old["unit"] != b["unit"] or old["meter"] != b["meter"]:
             raise Pending("meter changed")
         reserved += amount(old[m["stage"]])
-        settled += validate(p, load(p / "receipt.json"))
+        used = validate(p, load(p / "receipt.json"))
+        settled += used
+        if old.get("grant_sha256") == auth["record"][ch]:
+            spent_since_snapshot += used
+    if spent_since_snapshot + cap > amount(b["remaining"]):
+        raise Pending("grant balance exhausted")
     if reserved + cap > amount(b["total"]) or settled + cap > amount(b["total"]):
         raise Pending("channel exhausted")
     if not grant.get("credential_review_ref"):
-        raise Pending("need current credential review")
+        raise MissingReview("need current credential review")
     if grant.get("target") != platform_id() or grant.get("network") != network_id(
         b["netns"]
     ):

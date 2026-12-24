@@ -3,6 +3,8 @@
 import csv, json, hashlib, gzip
 from collections import Counter, defaultdict
 from pathlib import Path
+from decimal import Decimal
+import math
 
 base = Path(__file__).resolve().parent
 
@@ -90,7 +92,7 @@ def capture(p):
     return event["decision"], f"{p.name}:{len(lines)}"
 
 
-def audit_proof(p, m, r):
+def audit_proof(p, m, r, *, settlement=False):
     # Independent check against the reviewed export, not the launcher verdict.
     ch = "ssy" if m["route"].startswith("C") else "chatgpt"
     amount = r.get("cost" if ch == "ssy" else "subscription")
@@ -101,8 +103,14 @@ def audit_proof(p, m, r):
         return False
     if (
         not r.get("request_id")
-        or r.get("tool_return_verified") is not True
-        or r.get("infra_confirmed")
+        or not math.isfinite(amount)
+        or type(r.get("calls")) is not int
+        or r["calls"] < 1
+        or r.get("subscription" if ch == "ssy" else "cost", "NA") != "NA"
+        or type(r.get("tool_return_verified")) is not bool
+        or type(r.get("infra_confirmed", False)) is not bool
+        or (not r["tool_return_verified"] and not r.get("infra_confirmed"))
+        or (not settlement and r.get("infra_confirmed"))
     ):
         return False
     key = r["proof_ref"]
@@ -127,9 +135,69 @@ def audit_proof(p, m, r):
         ("end.json", "end_sha256"),
         ("public.jsonl", "trace_sha256"),
     ]:
+        if (
+            name == "public.jsonl"
+            and not (p / name).exists()
+            and proof[field] is None
+            and not r["tool_return_verified"]
+        ):
+            continue
         if hashlib.sha256((p / name).read_bytes()).hexdigest() != proof[field]:
             return False
     return True
+
+
+def confirmed_probe(folder, meta, rec):
+    expected = b"Use the eda run tool to read /app/challenge, compute its SHA-256 with sha256sum and write only the lowercase digest to /app/answer. Return the digest."
+    end = read(folder / "end.json")
+    if rec.get("infra_confirmed") or end.get("ok") is not True:
+        return False
+    proof = folder / "probe_check.json"
+    if not proof.is_file() or hashlib.sha256(proof.read_bytes()).hexdigest() != end.get(
+        "probe_check_sha256"
+    ):
+        return False
+    check = read(proof)
+    if check.get("match") is not True:
+        return False
+    digest = check["input_sha256"]
+    assert len(digest) == 64 and all(x in "0123456789abcdef" for x in digest)
+    assert meta["input_sha256"] == hashlib.sha256(expected).hexdigest()
+    events = [
+        json.loads(line) for line in (folder / "public.jsonl").read_text().splitlines()
+    ]
+    assert any(e["type"] == "tool" and e.get("exit") == 0 for e in events[:-1])
+    end_event = events[-1]
+    assert (
+        end_event["type"] == "final"
+        and end_event.get("confirmed") is True
+        and digest in end_event["text"]
+    )
+    return True
+
+
+def check_meter(entry, ledger, units):
+    route = entry["route"]
+    expected_unit = next(iter(units)) if len(units) == 1 else "NA"
+    assert entry["unit"] == expected_unit
+    out = {}
+    for stage in ("probe", "pilot"):
+        records = ledger[stage, route]
+        for field in ("cost", "subscription"):
+            key = stage + "_" + field
+            expected = "NA"
+            if (
+                records
+                and expected_unit != "NA"
+                and all(
+                    r is not None and type(r.get(field)) in (float, int)
+                    for r in records
+                )
+            ):
+                expected = str(sum(Decimal(str(r[field])) for r in records))
+            assert entry[key] == expected, (route, key, "meter mismatch")
+            out[key] = expected
+    return out
 
 
 def statement_counts(pairs):
@@ -215,6 +283,9 @@ def main():
     valid = {}
     claims = {}
     requests = set()
+    probes = set()
+    ledger = defaultdict(list)
+    units = defaultdict(set)
     checked = []
     attempts = 0
     started = Counter()
@@ -224,18 +295,30 @@ def main():
         x = read(p)
         attempts += 1
         started[x["stage"], x["route"]] += 1
-        if x["stage"] != "pilot" or not all(
-            (p.parent / t).exists()
-            for t in ("receipt.json", "end.json", "trial/result.json")
-        ):
+        assert x["stage"] in ("pilot", "probe") and x["route"] in ids
+        route = x["route"]
+        bucket = ledger[x["stage"], route]
+        bucket.append(None)
+        lim = p.parent / "limits.json"
+        units[route].add(read(lim).get("unit", "NA") if lim.exists() else "NA")
+        if not all((p.parent / t).is_file() for t in ("receipt.json", "end.json")):
             continue
         rec = read(p.parent / "receipt.json")
         rid = x["run_id"]
-        row = next(y for y in manifest[:8] if y["run_id"] == rid)
+        if x["stage"] == "probe":
+            assert rid == "probe-" + route and started["probe", route] == 1
+            row = next(y for y in manifest[:8] if y["route"] == route)
+        else:
+            row = next(y for y in manifest[:8] if y["run_id"] == rid)
+            assert x["input_sha256"] == row["user_prompt_sha256"]
+        assert x["route"] == row["route"] and x["attempt"] == p.parent.name
         request = ids[row["route"]]
         model = row["canonical_model"]
         if not (
-            rec["attempt"] == p.parent.name
+            x["requested"] == request
+            and x["canonical_model"] == model
+            and x["effort"] == "high"
+            and rec["attempt"] == p.parent.name
             and rec.get("proof_ref")
             and rec.get("client_version")
             == ("2.1.355" if row["route"].startswith("C") else "0.179.0")
@@ -251,11 +334,18 @@ def main():
             and rec.get("effort_accepted") is not False
         ):
             continue
-        if not audit_proof(p.parent, x, rec):
+        if not audit_proof(p.parent, x, rec, settlement=True):
             continue
         req = (rec["channel"], rec["request_id"])
         assert req not in requests
         requests.add(req)
+        bucket[-1] = rec
+        if x["stage"] == "probe":
+            if confirmed_probe(p.parent, x, rec):
+                probes.add(route)
+            continue
+        if rec.get("infra_confirmed") or not (p.parent / "trial/result.json").is_file():
+            continue
         end = read(p.parent / "end.json")
         err = read(p.parent / "trial/result.json").get("exception_info") or {}
         if not end["ok"] and err.get("exception_type") != "AgentTimeoutError":
@@ -265,6 +355,7 @@ def main():
         if g:
             assert rid not in valid
             valid[rid] = g
+    assert all(row["route"] in probes for row in manifest[:8] if row["run_id"] in valid)
     runs = rows(base / "reports/runs.csv")
     assert len(runs) == 96
     for row, run in zip(manifest, runs, strict=True):
@@ -313,8 +404,11 @@ def main():
     pilot = Counter(summaries[g["pair_id"]] for g in manifest[:8:2])
     progress = rows(base / "reports/phase1_1_status.csv")
     assert len(progress) == 4
+    settlements = {}
     for first, entry in zip(manifest[:8:2], progress, strict=True):
         r = first["route"]
+        assert (entry["probe"] == "PROBE_OK") == (r in probes)
+        settlements[r] = check_meter(entry, ledger, units[r])
         assert r == entry["route"] and entry["pair"] == summaries[first["pair_id"]]
         assert int(entry["pilot_attempts"]) == started["pilot", r]
         assert int(entry["probe_attempts"]) == started["probe", r]
@@ -326,6 +420,8 @@ def main():
             dict(
                 verified=True,
                 claim_metrics=counts,
+                verified_probe_routes=sorted(probes),
+                settlements=settlements,
                 pilot_pairs=pilot,
                 controls=controls,
                 slots=len(runs),

@@ -21,7 +21,7 @@ def main():
     plan.verify(generated)
     assert SLOTS == [{k: str(v) for k, v in x.items()} for x in generated]
     assert result["upstream"] == plan.PIN
-    assert result["status"] == "PARTIAL" and result["scope"] == "offline_controls"
+    assert result["status"] == "PARTIAL" and result["scope"] == "offline_controls_and_metadata"
     assert result["model_attempts"] == 0 and result["training"] is False
     assert result["api_paid"] == result["subscription_usage"] == "NA"
     pilot = [x for x in SLOTS if x["phase"] == "pilot"]
@@ -33,8 +33,21 @@ def main():
         pair = [x for x in pilot if x["route"] == r["route"]]
         assert r["condition_order"] == "".join(x["condition"] for x in pair)
         assert r["candidate"] == IDS[r["route"]] and r["observed"] == "unknown"
-        assert r["probe"] == "BLOCKED_MODEL" and r["pair"] == "missing"
+        assert r["probe"] == "BLOCKED_EVIDENCE" and r["pair"] == "missing"
         assert r["probe_attempts"] == r["attempted_slots"] == r["valid"] == "0"
+    assert result["unit_tests_passed"] == 43
+    fixtures = result["client_loopback"]
+    assert fixtures["mode"] == "LOCAL_FIXTURE" and fixtures["provider_requests"] == 0
+    for route, case in zip(routes, fixtures["cases"], strict=True):
+        assert case["route"] == route["route"]
+        assert case["client"] == ("claude" if route["route"].startswith("C") else "codex")
+        assert case["mock_requests"] == 2 and case["tool_return"] is True and case["confirmed"] is True
+    metadata = result["anonymous_metadata"]
+    assert metadata["mode"] == "METADATA_ONLY" and metadata["model_calls"] == 0
+    assert metadata["anonymous_catalog"] == [IDS["CO55"], IDS["CF52"]]
+    assert metadata["balance_no_auth"] == 401 and metadata["permission"] == "unknown"
+    assert metadata["metadata_gets"] == 2 and metadata["denied"] == 4
+    print("4 local CLI challenges, 2 anonymous metadata GETs, 4 denials. No inference.")
     assert result["synthetic_bridge_exits"] == [0, 1, 17, 124, 0]
     assert result["matched_image_layers"] == 52
     assert [x["control"] for x in result["controls"]] == ["noop", "oracle"]

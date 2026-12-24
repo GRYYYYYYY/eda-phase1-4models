@@ -10,7 +10,7 @@ if not __debug__:
     raise SystemExit("Assertions required")
 p = argparse.ArgumentParser()
 p.add_argument("folder", type=Path)
-p.add_argument("step", choices=["stage", "bridge", "gcd", "status"])
+p.add_argument("step", choices=["stage", "bridge", "metadata", "gcd", "status"])
 a = p.parse_args()
 v = a.folder.resolve(strict=True)
 here = Path(__file__).resolve().parent
@@ -39,6 +39,12 @@ if name == "status":
             for line in file.read_text(errors="replace").splitlines()[-4:]:
                 print(line[:160])
     sys.exit()
+if name == "metadata":
+    assert "EXPORTED" in (v / "gcd1.console").read_text()
+    assert (v / "trusted.crt").is_file() and (v / "metadata_host.py").is_file()
+    assert (v / "metadata_host.py").read_bytes() == (
+        here / "metadata_host.py"
+    ).read_bytes()
 if name != "stage":
     assert "STAGED" in (v / "stage.console").read_text()
     name += "1"
@@ -66,4 +72,4 @@ s = (v / (name + ".receipt")).read_text()
 assert "started " in s and "release temporary kernel 204" in s, (
     "Check original attempt before any further action"
 )
-print("Started offline step", name, "on docker2")
+print("Started verification step", name, "on docker2")

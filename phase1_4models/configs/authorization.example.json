@@ -13,7 +13,6 @@
       "pilot": null,
       "total": null,
       "meter": null,
-      "external_hard_stop": false,
       "netns": null,
       "egress_verified": false,
       "remaining": null
@@ -24,7 +23,6 @@
       "pilot": null,
       "total": null,
       "meter": null,
-      "external_hard_stop": false,
       "netns": null,
       "egress_verified": false,
       "remaining": null

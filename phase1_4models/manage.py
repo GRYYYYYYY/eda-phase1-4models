@@ -8,6 +8,7 @@ from harbor.models.trial.config import TrialConfig
 from live import session, NativeAgent
 import argparse, os, fcntl, uuid, time, asyncio, subprocess, secrets
 
+PROBE_PROMPT = b"Use the eda run tool to read /app/challenge, compute its SHA-256 with sha256sum and write only the lowercase digest to /app/answer. Return the digest."
 BASE = RAW / "attempts"
 AUTH = ROOT / "configs/authorization.json"
 RUNNER = "ic_atlas_harbor.digital.runner"
@@ -65,9 +66,13 @@ def status(p):
     if meta["stage"] == "probe":
         return (
             "PROBE_OK"
-            if load(p / "end.json")["ok"]
+            if load(p / "end.json")["ok"] is True
+            and not r.get("infra_confirmed")
+            and meta["input_sha256"] == plan.sha(PROBE_PROMPT)
             and r.get("tool_return_verified") is True
-            and (p / "probe_check.json").exists()
+            and (p / "probe_check.json").is_file()
+            and load(p / "end.json").get("probe_check_sha256")
+            == receipts.pin(p / "probe_check.json")
             and load(p / "probe_check.json").get("match") is True
             else "PROBE_FAILED"
         )
@@ -91,9 +96,15 @@ def limits(x, stage):
         raise SystemExit("BLOCKED_BUDGET: no authorization record")
     try:
         return receipts.authorize(BASE, x, stage, load(AUTH))
+    except receipts.OutsideScope:
+        raise SystemExit("BLOCKED_SCOPE: stage not authorized") from None
+    except receipts.MissingReview:
+        raise SystemExit(
+            "BLOCKED_EVIDENCE: missing reviewed channel or credential record"
+        ) from None
     except (receipts.Mismatch, OSError, subprocess.SubprocessError) as exc:
         raise SystemExit(
-            "BLOCKED_BRIDGE or invalid evidence: " + type(exc).__name__
+            "BLOCKED_BRIDGE: unverified deployment or evidence " + type(exc).__name__
         ) from None
     except (KeyError, ValueError, TypeError):
         raise SystemExit(
@@ -193,11 +204,7 @@ def start(x, stage, retry=False):
     out = BASE / name
     out.mkdir()
     nonce = secrets.token_hex(24)
-    body = (
-        b"Use the eda run tool to read /app/challenge, compute its SHA-256 with sha256sum and write only the lowercase digest to /app/answer. Return the digest."
-        if isprobe
-        else prompt(x)
-    )
+    body = PROBE_PROMPT if isprobe else prompt(x)
     save(
         out / "start.json",
         dict(
@@ -243,7 +250,10 @@ def start(x, stage, retry=False):
                 stderr=subprocess.STDOUT,
             ).returncode
         ok = code == 0
-    save(out / "end.json", dict(time=time.time(), ok=ok))
+    end = dict(time=time.time(), ok=ok)
+    if isprobe:
+        end["probe_check_sha256"] = receipts.pin(out / "probe_check.json")
+    save(out / "end.json", end)
     print(name, status(out))
 
 

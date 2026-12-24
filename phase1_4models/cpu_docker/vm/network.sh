@@ -13,3 +13,11 @@ test "$("$c/codex" --version)" = 'codex-cli 0.179.0'
 cp -L "$c/codex" "$c/codex-code-mode-host" "$r/clients/"
 cp -L "$a" "$r/clients/claude"
 (cd "$r/clients"; sha256sum claude codex codex-code-mode-host) >"$V/clients.sha256"
+if [[ ${P11_LOOPBACK_TEST:-0} == 1 ]]; then
+  cp mock_cli.py manage.py receipts.py "$B/loopback_test.py" "$m/"
+  cp cpu_docker/guest/bridge_test.py "$m/cpu_docker/guest/"
+fi
+if [[ ${P11_METADATA_ONLY:-0} == 1 ]]; then
+  test "${P11_LOOPBACK_TEST:-0}" = 0
+  cp "$B/metadata_guest.py" "$m/"
+fi

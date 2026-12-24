@@ -17,8 +17,14 @@ if grep -qw mode=bridge /proc/cmdline;then
  mkdir -p /usr/python; mount --bind /inputs/python /usr/python
  ln -s ../python/bin/python3.12 /usr/bin/python3
  python3.12 -u /network.py
- cd /tmp
- python3.12 -u /relay_test.py
+ if [ -f ./metadata_guest.py ]; then
+   python3.12 -u ./metadata_guest.py
+ elif [ -f ./loopback_test.py ]; then
+   python3.12 -u ./loopback_test.py
+ else
+   cd /tmp
+   python3.12 -u /relay_test.py
+ fi
 fi
 if grep -qw mode=gcd /proc/cmdline;then
  python3.12 -u calibrate.py --design gcd
