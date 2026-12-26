@@ -4,6 +4,12 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Doc
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## Phase 1.3A · 原生 DinD 迁移验证
+
+[对比报告](native_gcd/REPORT.md) · [三轮计时和资源记录](native_gcd/TIMINGS.md) · [复现步骤](native_gcd/README.md) · [原始计时事件](native_gcd/measurements/)
+
+这条支线使用 GCD 官方参考解、空交付和独立工具测量，比较 QEMU TCG 与 Docker0 原生执行。B 快照仅用副本做工具恢复。校准不改变下方正式实验记录。
+
 ## 独立验证支线 · IC-Atlas GCD 规格权限
 
 两台 CPU 实例在历史镜像和禁用缓存重建的镜像中均复现了同一故障。官方自检通过时，UID 2000 仍无法读取三份规格。仅把 `/app/spec` 目录从 `0644` 改为 `0555`，三份文件便全部可读且哈希匹配。两种修复方式均通过了 RTL、门级仿真和初始平面规划回读。这项离线验证独立于下方 A/B 排期，未调用受测模型，也未产生官方得分。

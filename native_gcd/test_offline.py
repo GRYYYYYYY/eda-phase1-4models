@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 
 import compare
+import layout
 import snapshot
+import telemetry
 from controls import delta, gcd_guard, get_stats
 
 HERE = Path(__file__).resolve().parent
@@ -41,6 +43,56 @@ class Checks(unittest.TestCase):
             self.assertEqual(delta([(1, before)]), {})
             (path / "io.stat").unlink()
             self.assertIsNone(get_stats(path)["wbytes"])
+
+    def test_gds_timestamps_only(self):
+        def gds_record(tag, payload=b"", code=0):
+            return (4 + len(payload)).to_bytes(2, "big") + bytes([tag, code]) + payload
+
+        with tempfile.TemporaryDirectory() as d:
+            gds = Path(d) / "example.gds"
+
+            def stream(day, cell):
+                stamp = bytes([day]) * 24
+                return (
+                    gds_record(1, stamp, 2)
+                    + gds_record(5, stamp, 2)
+                    + gds_record(6, cell, 6)
+                    + gds_record(7)
+                    + gds_record(4)
+                )
+
+            gds.write_bytes(stream(1, b"AA"))
+            original = layout.inspect(gds)
+            gds.write_bytes(stream(2, b"AA"))
+            self.assertNotEqual(original["raw"], layout.inspect(gds)["raw"])
+            self.assertEqual(original["without_dates"], layout.inspect(gds)["without_dates"])
+            gds.write_bytes(stream(1, b"AB"))
+            self.assertNotEqual(original["without_dates"], layout.inspect(gds)["without_dates"])
+            gds.write_bytes(gds.read_bytes()[:-1])
+            with self.assertRaises(AssertionError):
+                layout.inspect(gds)
+
+    def test_resource_replay(self):
+        rows = [
+            (
+                "native",
+                "noop",
+                1,
+                float(i),
+                None,
+                dict(cpu_s=i, memory_B=2 * i, rbytes=None, wbytes=None),
+            )
+            for i in range(3)
+        ]
+        trial = delta([(x[3], x[5]) for x in rows])
+        data = {"native": {("noop", "trial", 1): trial}}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "test.jsonl.gz"
+            telemetry.save(path, rows)
+            self.assertEqual(telemetry.check(path, data), 3)
+            trial["cpu_s"] += 1
+            with self.assertRaises(AssertionError):
+                telemetry.check(path, data)
 
     def test_missing_evidence_rejected(self):
         with self.assertRaises(AssertionError):

@@ -25,7 +25,13 @@ enable)
 restore)
   test -d "$leaf"
   test -z "$(find . -mindepth 1 -maxdepth 1 -type d ! -name "$leaf" ! -name docker -print -quit)"
-  if test -d docker; then rmdir docker; fi
+  # BuildKit can leave a child even after both dockerd and containerd exit.
+  # Only remove idle known cgroups. Unknown or populated descendants block restore.
+  if test -d docker; then
+    grep -qx 'populated 0' docker/cgroup.events
+    if test -d docker/buildkit; then rmdir docker/buildkit; fi
+    rmdir docker
+  fi
   # runc can enable other controllers while creating a container.
   # enable required an empty subtree_control on entry.
   flags=()

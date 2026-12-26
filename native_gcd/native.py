@@ -134,6 +134,9 @@ def main():
             run(f"{m}{i}", bench.probe, out, image, i, m, backup)
         for kind in ("noop", "oracle"):
             run(f"{kind}{i}", control, out, task, i, kind)
+    from provenance import record_layers
+
+    record_layers(out, docker)
     say("NATIVE_DONE")
 
 

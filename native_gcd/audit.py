@@ -7,6 +7,7 @@ from pathlib import Path
 
 import identity
 import layout
+import telemetry
 
 ROOT = Path(__file__).resolve().parent
 CAPS = ["CHOWN", "DAC_OVERRIDE", "FOWNER", "KILL", "SETGID", "SETUID"]
@@ -62,8 +63,9 @@ def trial(folder, kind):
     )
 
 
-def result(folder):
+def result(folder, samples=None):
     all_trials = []
+    receipts = []
     layouts = {}
     artifacts = {}
     outputs = {}
@@ -81,7 +83,7 @@ def result(folder):
                 if c.is_dir() and (c / "verifier/rubric_result.json").exists()
             ]
             valid = []
-            for c in candidates:
+            for c in sorted(candidates, key=lambda t: read(t / "result.json")["started_at"]):
                 # Reject failed EXDEV delivery in the standalone, pre-calibration attempt.
                 if (
                     kind == "oracle"
@@ -92,6 +94,30 @@ def result(folder):
                     assert not (c / "agent/checkpoint_inputs").exists()
                     continue
                 valid.append(trial(c, kind))
+                if samples is not None:
+                    samples.extend(telemetry.collect(c, name, kind, len(valid)))
+
+                def size(d):
+                    return sum(
+                        f.stat().st_size for f in d.rglob("*") if f.is_file() and not f.is_symlink()
+                    )
+
+                grade = read(c / "verifier/rubric_result.json")
+                receipts.append(
+                    dict(
+                        environment=name,
+                        kind=kind,
+                        run=len(valid),
+                        agent_log_tree_B=size(c / "agent"),
+                        verifier_log_tree_B=size(c / "verifier"),
+                        profile=sha(c / "result.json"),
+                        rubric=sha(c / "verifier/rubric_result.json"),
+                        quality=grade["final_quality_score"],
+                        otq=grade["otq_score"],
+                        reward=float((c / "verifier/reward.txt").read_text()),
+                    )
+                )
+
             assert len(valid) == 3, (name, kind, len(valid))
             all_trials += valid
         for kind in ["micro", "recovery"]:
@@ -161,6 +187,7 @@ def result(folder):
         }
     return dict(
         verified_trials=len(all_trials),
+        receipts=receipts,
         identical_inputs=all_trials[0],
         storage_limit_B=30 * 2**30,
         cpus=16,

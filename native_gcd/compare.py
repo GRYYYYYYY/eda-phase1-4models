@@ -7,10 +7,12 @@ import statistics
 import sys
 from pathlib import Path
 
+import telemetry
+
 HERE = Path(__file__).resolve().parent
 PUBLIC = HERE / "measurements"
 KEYS = set(
-    "run kind stage rchar wchar read_bytes write_bytes wall_s cpu_s peak_memory_B exit ok method in_blocks out_blocks rbytes wbytes sample_count span_s image cache_hits agent_cpu_s checkpoints layer_B odb otq qualified quality task_passed observations violations files import_error members continued archive bytes".split()
+    "run kind stage io_source rchar wchar read_bytes write_bytes wall_s cpu_s peak_memory_B exit ok method in_blocks out_blocks rbytes wbytes sample_count span_s image cache_hits agent_cpu_s checkpoints layer_B odb otq qualified quality task_passed observations violations files import_error members continued archive bytes".split()
 )
 FLOW = "rtl synth place cts route sta gds checkpoint_save checkpoint_restore tcl_odb plain_odb python_odb checksums".split()
 B = "b_save b_restore b_archive read_b plain_odb odb_builtin_b continue_b reload_b read_routed_b verified".split()
@@ -99,6 +101,7 @@ def validate(rows, label):
                 and abs(row["quality"] - truth) < 0.001
                 and row["checkpoints"] == truth
             )
+            assert row["task_passed"] is False
             assert row["layer_B"] == 32212254720
             assert row["odb"] == (
                 "b3a8f5d066c4f2b1d08978a6a35850bb204ed893160dbd4626067afbfa312cac"
@@ -129,8 +132,11 @@ def runs(folder):
 
 def publish(folder):
     import audit
+    import provenance
 
-    doc = audit.result(folder)
+    samples = []
+    doc = audit.result(folder, samples)
+    platform = provenance.capture(folder)
     # Keep the side study separate. Its input file modes differ from the TCG cache.
     diagnostic = (
         list(read(folder / "native1/series/timing.jsonl"))
@@ -153,6 +159,8 @@ def publish(folder):
             "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
         )
 
+    telemetry.save(PUBLIC / "telemetry.jsonl.gz", samples)
+    (PUBLIC / "engine.json").write_text(json.dumps(platform, sort_keys=True, indent=2) + "\n")
     (PUBLIC / "audit.json").write_text(json.dumps(doc, sort_keys=True, indent=2) + "\n")
 
 
@@ -160,11 +168,47 @@ def crosscheck(data):
     import identity
 
     doc = json.loads((PUBLIC / "audit.json").read_bytes())
+    from controls import gcd_guard
+
+    proof = json.loads((PUBLIC / "engine.json").read_bytes())
+    assert proof["spec_sha256"] == gcd_guard.INPUTS
+    assert (
+        proof["patched_dockerfile_sha256"]
+        == "c8496b4082898f09f228da8efbdac8fea26734ffb5fac6b4f72fc2f63f6e6602"
+    )
+    assert proof["task_sha256"] == (HERE / "task.sha256").read_text().split()[0]
+    native = proof["native"]
+    assert native["machine"] == "x86_64" and native["cgroup_rw"]
+    assert native["docker"]["CgroupVersion"] == "2" and native["docker"]["Driver"] == "overlay2"
+    assert native["checked_uid_2000"] == [1, 2, 3]
+    if "layer_fingerprints" in native:
+        fps = native["layer_fingerprints"]
+        assert len({r["rootfs"] for r in fps}) == 1
+        assert {r["id"] for r in fps} == {
+            row["image"] for row in data["native"].values() if "image" in row
+        }
+    for name in ("native", "tcg"):
+        secs = proof[name]["cold_layer_export_s"]
+        assert 0 < secs <= data[name]["docker", "build", 1]["wall_s"]
     assert doc["verified_trials"] == 12 and doc["identical_inputs"]["context"] == identity.EXPECTED
+    assert len(doc["receipts"]) == 12
+    for receipt in doc["receipts"]:
+        record = data[receipt["environment"]][receipt["kind"], "trial", receipt["run"]]
+        assert record["quality"] == receipt["quality"] and record["otq"] == receipt["otq"]
+        assert abs(record["quality"] - receipt["reward"]) < 0.001
     assert doc["cpus"] == 16 and doc["memory_B"] == 24 * 2**30 and doc["pids"] == 4096
     assert doc["ipc"] == "private" and doc["network"] == "none" and not doc["privileged"]
     assert doc["storage_limit_B"] == 30 * 2**30
     assert len({v["without_dates"] for v in doc["layouts"].values()}) == 1
+    assert len(set(doc["continued_odb"].values())) == 1
+    assert doc["cap_drop"] == ["ALL"] and set(doc["cap_add"]) == {
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "KILL",
+        "SETGID",
+        "SETUID",
+    }
     for file in ("route.odb", "gates.v"):
         assert (
             len(
@@ -203,6 +247,7 @@ def display(x):
 def report():
     data = {name: validate(read(PUBLIC / (name + ".jsonl")), name) for name in ["tcg", "native"]}
     evidence = crosscheck(data)
+    print("Harbor cgroup samples checked", telemetry.check(PUBLIC / "telemetry.jsonl.gz", data))
     out = [
         "# 三轮计时明细",
         "",
@@ -256,6 +301,23 @@ def report():
                 cells.append(" / ".join(map(fmt, xs)))
             out.append("| " + " | ".join([kind, NAMES[stage]] + cells) + " |")
         out.append("")
+    out += [
+        "## 原生工具逻辑 I/O",
+        "",
+        "每格按三轮排列。以字节计，取 /proc/self/io 在等待子进程前后的 rchar 与 wchar 差值。包含监督进程自身的计数器读取。旧环境没有这组计数，因此不计算 I/O 倍率。",
+        "",
+        "| 项目 | 阶段 | 逻辑读 B | 逻辑写 B |",
+        "|---|---|---:|---:|",
+    ]
+    for (k, s, i), row in data["native"].items():
+        if i != 1 or "rchar" not in row:
+            continue
+        fields = [
+            " / ".join(str(data["native"][k, s, j].get(x, "—")) for j in (1, 2, 3))
+            for x in ("rchar", "wchar")
+        ]
+        out += ["| " + " | ".join([k, NAMES[s]] + fields) + " |"]
+    out += [""]
     out += [
         "## I/O 交叉检查",
         "",

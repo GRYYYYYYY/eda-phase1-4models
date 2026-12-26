@@ -58,3 +58,19 @@ PROBE_ODB=/app/out/probe/continued.odb bash flow/orfs.sh tcl flow/odb.tcl
 ```
 
 普通 `python3 -c 'import odb'` 在本镜像缺少 OpenDB 绑定。使用 OpenROAD 的 `-python` 模式，保留 `Tech` 对象直到 `Design` 的读写结束。Tcl 可用 `read_db`、`ord::get_db_block`、`write_db`。继续分析执行独立脚本，绝不运行 B 快照内的模型代码。原始快照只读，工作文件和恢复输出均位于副本中。
+
+## 计时与复核接口
+
+[compare.py](compare.py) 的默认模式会拒绝漏项、重复轮次、未知事件字段、变化的规格摘要及与原始采样不符的统计值。使用常规 Python 3.10 或更新版本，保留断言。完整性检查采用 SHA-256，公开的摘要不能替代私有原件。
+
+- `measurements/native.jsonl`、`tcg.jsonl` 每行是一个原始事件，用 `kind, stage, run` 定位。计时和 CPU 用秒，`*_B` 和 `rbytes/wbytes` 用字节。空值表示计数不可用。构建、固定设计、B 恢复、官方参考解、空交付分别为 `docker`、`flow`、`recovery`、`oracle`、`noop`。
+- `measurements/telemetry.jsonl.gz` 保存 12 次正式校准中实际看见容器时的 cgroup 样本。解压后每行依次为环境、交付类型、轮次、相对 Harbor 启动的秒数、所处阶段和累计计数。阶段可为空。可直接运行 `gzip -dc native_gcd/measurements/telemetry.jsonl.gz | head` 查看。
+- `measurements/engine.json` 保存引擎能力、预检与镜像层摘要。镜像层指纹对 Docker 返回的有序 RootFS.Layers 数组使用 Python 默认 JSON 编码再计算 SHA-256。正式运行期间从专用引擎旁路只读提取。复现脚本在退出前执行相同提取。
+- `measurements/audit.json` 保存正式验收回执摘要、隔离参数、工具进程观测、产物尺寸与校验值。原始 GDS 和清除两个日期记录类型内时间值后的摘要分别保留。
+- `measurements/diagnostic.jsonl` 为早期权限模式不同的单独试验，仅作问题定位。其 B 探针早于完整归档计时，未纳入正式统计。
+
+独立测试全部使用同一套 [RTL 与测试台](../docker0_check/atlas_gcd_integration/design/) 和 [物理实现脚本](flow/)。仅验证权限补丁时，可另执行下列命令，检查逆向应用补丁后 Dockerfile 与原件逐字节相同，并验证规格文件被篡改时会拒绝运行。
+
+```bash
+GCD_ENV="$CACHE/atlas/tasks/spec2gds/digital/gcd/environment" python3 -B native_gcd/test_offline.py
+```

@@ -50,9 +50,22 @@ def record(**kw):
     print("EVENT", row, flush=True)
 
 
+def cumulative_io():
+    try:
+        data = Path("/proc/self/io").read_text()
+    except OSError:
+        return {}
+    return {
+        k.rstrip(":"): int(v)
+        for k, v in (line.split() for line in data.splitlines())
+        if k in ["rchar:", "wchar:", "read_bytes:", "write_bytes:"]
+    }
+
+
 def measure(key, args, expect="", optional=False):
     log = out / (key + ".log")
     print("STEP", run, key, flush=True)
+    initial = cumulative_io()
     t = time.monotonic()
     old = io()
     with log.open("wb") as f:
@@ -87,8 +100,16 @@ def measure(key, args, expect="", optional=False):
         method="wait4",
         in_blocks=usage.ru_inblock,
         out_blocks=usage.ru_oublock,
-        **{k: new[k] - old[k] if new[k] != None and old[k] != None else None for k in new},
+        **{k: new[k] - old[k] if new[k] is not None and old[k] is not None else None for k in new},
     )
+    if logical:
+        row["io_source"] = "proc_child"
+    elif initial:
+        # On kernels that deny opening a zombie's /proc/PID/io, waiting
+        # accounts the child to the supervisor. Includes its own counter reads.
+        completed = cumulative_io()
+        logical = {k: completed[k] - v for k, v in initial.items() if k in completed}
+        row["io_source"] = "proc_parent_delta"
     row.update(logical)
     if key == "route":
         counts = re.findall(r"Number of violations = (\d+)", data)
