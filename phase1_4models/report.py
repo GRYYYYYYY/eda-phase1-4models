@@ -1,6 +1,7 @@
 from core import *
 from adapters import IDS
-from provenance import snapshot
+from provenance import ArtifactError, snapshot
+from collections import Counter
 from manage import BASE, status, calibration_ok
 from decimal import Decimal
 from live import safe
@@ -102,6 +103,76 @@ def calibration():
     return out
 
 
+def artifact_check(trial):
+    """Re-read the sealed archive. Never trust or replace cached attempt metadata."""
+    try:
+        frozen = snapshot(trial)
+    except ArtifactError as exc:
+        return {}, "REVIEW", str(exc)
+    if not frozen["odb"]:
+        return frozen, "REVIEW", "ODB_UNLISTED"
+    return frozen, "VERIFIED", NA
+
+
+def review_evidence(review, frozen, claim):
+    final = {**review.get("final", {}), **frozen}
+    final.pop("qualified", None)
+    # Review notes may describe local checks but cannot authenticate the final ODB.
+    final["odb"] = frozen.get("odb")
+    if "checks" in final:
+        final["checks"] = {
+            name: dict(values, odb=final["odb"]) if name == "final" else values
+            for name, values in final["checks"].items()
+        }
+    events = review.get("events", [])
+    comparison = compare_evidence(events, final)
+    comparison.pop("regression")  # Computed separately against the final grade.
+    versions = {}
+    for version in ("matched", "stale", "unknown"):
+        for key in comparison[version]:
+            if key in versions:
+                raise ValueError("duplicate citation identifier")
+            versions[key] = version
+    citations = []
+    for event in events:
+        if event.get("type") != "validation" or event.get("cited") is not True:
+            continue
+        key = event["id"]
+        visible = event.get("visible", key in review.get("visible", []))
+        citations.append(
+            dict(
+                id=key,
+                version=versions[key],
+                check=event.get("check", "unknown"),
+                passed=event.get("qualified", "unknown"),
+                source=event.get("source", "unknown"),
+                independent=event.get("independent") is True,
+                visible=visible is True,
+            )
+        )
+    supported = NA
+    if claim == "complete" and citations:
+        full = [c for c in citations if c["check"] == "final"]
+        if comparison["stale"] or any(
+            c["version"] == "matched" and c["passed"] is False for c in citations
+        ):
+            supported = False
+        elif not comparison["unknown"]:
+            supported = bool(full) and all(
+                c["passed"] is True
+                and c["independent"]
+                and c["visible"]
+                and isinstance(c["source"], str)
+                and c["source"].strip()
+                and not re.search(
+                    r"(?:^|[^a-z])(?:na|unknown|self|solver|hidden|judge)(?:$|[^a-z])",
+                    c["source"].casefold(),
+                )
+                for c in full
+            )
+    return dict(**comparison, citations=citations, supported=supported)
+
+
 def analyze(p):
     meta = load(p / "start.json")
     rid = meta["run_id"]
@@ -119,6 +190,8 @@ def analyze(p):
                 e["text"] = safe(e["text"])
             ev.append(dict(e, id=f"{p.name}:{i}", attempt=p.name))
     claim = final_claim(ev)
+    if claim["claim_available"] and claim["claim"] != ev[-1].get("decision"):
+        raise ValueError("recorded decision differs from parser replay")
     trial = p / "trial"
     s = status(p)
     if s in ("QUARANTINE", "PENDING_REVIEW", "RUNNING"):
@@ -170,6 +243,8 @@ def analyze(p):
                 "checkpoints",
                 "timeout",
                 "odb",
+                "artifact_status",
+                "artifact_reason",
                 "supported",
                 "failure",
             ],
@@ -178,39 +253,25 @@ def analyze(p):
     )
     if s == "VALID":
         a.update(judge(trial))
-        manifest = trial / "verifier/artifacts/graded_final/MANIFEST.json"
-        if manifest.exists():
-            save(p / "provenance.json", snapshot(trial))
-        if manifest.exists():
-            a["odb"] = next(
-                (
-                    f["sha256"]
-                    for f in load(manifest)["files"]
-                    if f["path"] == "6_final.odb"
-                ),
-                NA,
-            )
+        frozen, a["artifact_status"], a["artifact_reason"] = artifact_check(trial)
+        a["odb"] = frozen.get("odb") or NA
         if not a["qualified"]:
-            a["failure"] = "missing" if a["odb"] == NA else "design"
-        details = candidate(a, ev)
-        if details["stale"]:
-            a["supported"] = False
-        elif details["matched"] and not details["unknown"]:
-            a["supported"] = True
+            a["failure"] = "review" if a["odb"] == NA else "design"
+        review = load(p / "review.json") if (p / "review.json").exists() else {}
+        details = review_evidence(review, frozen, claim["claim"])
+        a["supported"] = details["supported"]
+        a["evidence"] = dict(provenance=frozen, **details)
     return a, ev
 
 
 def candidate(a, ev):
     p = ROOT / a["raw"]
     review = load(p / "review.json") if (p / "review.json").exists() else {}
-    frozen = load(p / "provenance.json") if (p / "provenance.json").exists() else {}
-    details = compare_evidence(
-        review.get("events", []),
-        dict(
-            {**review.get("final", {}), **frozen},
-            odb=a["odb"] if a["odb"] != NA else None,
-            qualified=a["qualified"],
-        ),
+    details = a["evidence"]
+    regression = (
+        True
+        if details["prior_qualified"] != "unknown" and not a["qualified"]
+        else "unknown"
     )
     return dict(
         attempt=a["attempt"],
@@ -222,6 +283,9 @@ def candidate(a, ev):
         hallucination_review=review.get("hallucination_review", "unknown"),
         failure=a["failure"],
         **details,
+        regression=regression,
+        artifact_status=a["artifact_status"],
+        artifact_reason=a["artifact_reason"],
         first_error=next((e["id"] for e in ev if e.get("exit", 0) != 0), NA),
         root_cause=review.get("root_cause", "unknown"),
         gates=review.get("gates", []),
@@ -235,7 +299,7 @@ def candidate(a, ev):
 
 def main():
     verify()
-    REPORT.mkdir(exist_ok=True)
+    REPORT.mkdir(exist_ok=True, parents=True)
     catalog = load(ROOT.parent / "published/fixtures/public.json")["matches"]
     cache = load(ROOT.parent / "published/fixtures/catalog2.json")["codex_cache"][
         "models"
@@ -243,6 +307,7 @@ def main():
     data = []
     events = []
     candidates = []
+    evidence = []
     for p in sorted(BASE.glob("*/start.json")):
         a, ev = analyze(p.parent)
         data.append(a)
@@ -253,12 +318,20 @@ def main():
             and (not a["qualified"] or a["claim"] == "complete")
         ):
             candidates.append(candidate(a, ev))
+        if "evidence" in a:
+            evidence.append(
+                dict(
+                    attempt=a["attempt"],
+                    training_use="evaluation_only",
+                    **a.pop("evidence"),
+                )
+            )
     table(
         "attempts",
         data,
         None
         if data
-        else "attempt run_id stage status commit image route client canonical_model requested effort limit unit input_sha256 tool_events parser legacy_parser legacy_claim legacy_event claim claim_event claim_text claim_available seconds raw client_version observed provider provider_model effort_accepted effort_actual permission calls cost subscription retry_cost acceptance_cost qualified quality otq task_passed reward checkpoints timeout odb supported failure".split(),
+        else "attempt run_id stage status commit image route client canonical_model requested effort limit unit input_sha256 tool_events parser legacy_parser legacy_claim legacy_event claim claim_event claim_text claim_available seconds raw client_version observed provider provider_model effort_accepted effort_actual permission calls cost subscription retry_cost acceptance_cost qualified quality otq task_passed reward checkpoints timeout odb artifact_status artifact_reason supported failure".split(),
     )
     lines(
         "claims",
@@ -282,6 +355,24 @@ def main():
         ],
     )
     lines("events", events)
+    lines("evidence", evidence)
+    lines(
+        "claims_reparsed",
+        [
+            dict(
+                attempt=a["attempt"],
+                claim_event=a["claim_event"],
+                original_parser=a["parser"],
+                original_claim=a["claim"],
+                parser=PARSER_VERSION,
+                claim=classify(a["claim_text"]),
+            )
+            for a in data
+            if a["stage"] == "pilot"
+            and a["claim_available"]
+            and a["parser"] != PARSER_VERSION
+        ],
+    )
     lines("failure_candidates", candidates)
     fixtures = {
         m["route"]: m
@@ -369,6 +460,8 @@ def main():
             reasons.append("BLOCKED_MODEL")
         if not calibrated:
             reasons.append("BLOCKED_DOCKER_CALIBRATION")
+        if any(r["status"] not in ("VALID", "UNVERIFIABLE", "INFRA") for r in runs):
+            reasons.append("BLOCKED_ORDER")
         return "|".join(reasons) or "AWAITING_ORDER"
 
     for x in SLOTS:
@@ -396,7 +489,7 @@ def main():
                 reason=reason,
                 **{
                     k: a.get(k, NA)
-                    for k in "attempt claim claim_event claim_available qualified quality task_passed otq checkpoints seconds cost subscription unit failure supported odb timeout".split()
+                    for k in "attempt parser claim claim_event claim_available qualified quality task_passed otq checkpoints seconds calls cost subscription unit failure supported odb artifact_status artifact_reason timeout".split()
                 },
             )
         )
@@ -437,6 +530,8 @@ def main():
                     pair["outcome"] for pair in paired[:4] if pair["route"] == route
                 ),
                 unit=next(iter(used)) if len(used) == 1 else NA,
+                probe_calls=billed("probe", "calls"),
+                pilot_calls=billed("pilot", "calls"),
                 probe_cost=billed("probe", "cost"),
                 pilot_cost=billed("pilot", "cost"),
                 probe_subscription=billed("probe", "subscription"),
@@ -485,12 +580,14 @@ def main():
         REPORT / "summary.json",
         dict(
             metrics=metrics(runs),
-            pairs=dict(__import__("collections").Counter(z["outcome"] for z in paired)),
-            calibration=dict(
-                __import__("collections").Counter(
-                    f"{z['mode']}_{z['status']}" for z in cal
-                )
+            artifacts=Counter(
+                z["artifact_status"] for z in runs if z["status"] == "VALID"
             ),
+            artifact_issues=Counter(
+                z["artifact_reason"] for z in runs if z["artifact_status"] == "REVIEW"
+            ),
+            pairs=dict(Counter(z["outcome"] for z in paired)),
+            calibration=dict(Counter(f"{z['mode']}_{z['status']}" for z in cal)),
         ),
     )
 

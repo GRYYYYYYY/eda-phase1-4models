@@ -1,0 +1,21 @@
+    # Copy only bound regular files from this B solver's earlier temporary route.
+    # No executables, host paths, commands, or other model data cross this boundary.
+    bundle=src['temporary']
+    if len(bundle)!=13 or set(bundle)!=set(src['temporary_digests']): raise ValueError('temporary')
+    program=r"""
+import os,json,hashlib,base64,sys,re
+from pathlib import Path
+if os.getuid()!=2000 or os.getcwd()!='/app':raise ValueError('identity')
+restored={}
+for key,enc in json.load(sys.stdin).items():
+    if not re.fullmatch(r'tmp/(?:(?:cand|testout)/)?[a-zA-Z0-9_]+\.(?:tcl|constr|v|log|rpt|odb)',key):raise ValueError('path')
+    path=Path('/')/key
+    if path.resolve()!=path:raise ValueError('symlink')
+    path.parent.mkdir(exist_ok=True,mode=0o700)
+    with path.open('xb') as stream:stream.write(base64.b64decode(enc,validate=True))
+    path.chmod(0o600)
+    restored[key]=hashlib.sha256(path.read_bytes()).hexdigest()
+print(json.dumps(restored))
+"""
+    temp=json.loads(run(program,encode(bundle)))
+    if temp!=src['temporary_digests']:raise ValueError('temporary digest')

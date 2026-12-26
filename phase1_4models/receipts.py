@@ -1,4 +1,4 @@
-"""Import independently reviewed, sanitized exports. Never infer missing provider fields."""
+"""Import scoped, sanitized exports with verifiable provenance. Never infer missing provider fields."""
 
 import argparse
 import fcntl
@@ -80,6 +80,10 @@ def validate(p, r):
     ch = m["channel"]
     route = m["route"]
     expected = "ssy" if route.startswith("C") else "chatgpt"
+    if limits.get("authority") == "project_owner_direct" and (
+        m["stage"] != "probe" or route != "CO55" or ch != "ssy"
+    ):
+        raise Mismatch("owner receipt outside probe scope")
     if m["stage"] == "pilot":
         slot = next((x for x in SLOTS[:8] if x["run_id"] == m["run_id"]), None)
         if (
@@ -147,7 +151,12 @@ def validate(p, r):
     used = amount(r.get(field))
     if r.get(other, NA) != NA or used > amount(limits[m["stage"]]):
         raise Mismatch("meter or cap")
-    proof = reviewed(r["proof_ref"], "receipt", ch)
+    if limits.get("authority") == "project_owner_direct":
+        from co55_evidence import owner_proof
+
+        proof = owner_proof(p, r, limits)
+    else:
+        proof = reviewed(r["proof_ref"], "receipt", ch)
     if proof.get("start_sha256") != pin(p / "start.json") or proof.get(
         "end_sha256"
     ) != pin(p / "end.json"):
@@ -230,6 +239,10 @@ def authorize(base, x, stage, auth):
     hold = PRIVATE / "credential-hold.json"
     if ch == "ssy" and hold.exists() and load(hold).get("hold") is not False:
         raise Pending("credential rotation required")
+    if "owner_probe_sha256" in auth:
+        from owner_probe import authorize as direct_probe
+
+        return direct_probe(base, x, stage, auth)
     try:
         grant = reviewed(auth["record"][ch], "grant", ch)
     except Pending as exc:

@@ -6,7 +6,8 @@ from pathlib import Path
 if sys.argv[1] == "/claude":
     os.environ.update(
         ANTHROPIC_AUTH_TOKEN=Path("/auth").read_text().strip(),
-        ANTHROPIC_BASE_URL="https://router.shengsuanyun.com",
+        # Claude Code appends /v1/messages to the gateway's /api prefix.
+        ANTHROPIC_BASE_URL="https://router.shengsuanyun.com/api",
         ENABLE_TOOL_SEARCH="0",
         CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
         DISABLE_AUTOUPDATER="1",

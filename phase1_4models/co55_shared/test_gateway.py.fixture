@@ -1,0 +1,49 @@
+import unittest, json, hashlib
+import review_budget
+from pair_budget import KEYS
+from budget_v2 import Account, PAIR, MAX_OUT, BYTES
+
+class Shared(unittest.TestCase):
+    def test_past_slot(self):
+        a=Account(9890007)
+        a.slot_used=81000000
+        a.used=85000000
+        for n in (243996,466796,BYTES):
+            why,row=a.offer(n,MAX_OUT)
+            self.assertIsNone(why)
+            self.assertEqual((row['reserve_micro'],row['slot_reserve_micro']), (0,0))
+            self.assertEqual(row['charge_ceiling_micro'], (n+4096)*56+140*MAX_OUT)
+
+    def test_ceiling(self):
+        for n in (12034,243996,600000):
+            for limit in (8192,32768):
+                ceiling=(n+4096)*56+limit*140
+                a=Account()
+                a.snapshot(42000000,PAIR-ceiling)
+                self.assertIsNone(a.offer(n,limit)[0])
+                a.snapshot(42000000,PAIR-ceiling+1)
+                self.assertEqual(a.offer(n,limit)[0],'pair_budget')
+                self.assertEqual(a.inflight,0)
+
+    def test_exact_final_request(self):
+        raw=json.dumps(dict(max_tokens=MAX_OUT,messages=['abc'])).encode()
+        n=len(raw)
+        row=dict(max_output=MAX_OUT,body_sha256=hashlib.sha256(raw).hexdigest())
+        ceiling=(n+4096)*56+MAX_OUT*140
+        a=Account()
+        a.used=a.slot_used=PAIR-ceiling
+        self.assertEqual(a.prepare(raw,row,[]),raw)
+        self.assertEqual(review_budget.verify(row,a.slot_used,a.used,0),(0,0))
+        u=dict(zip(KEYS,(0,n+4096,0,MAX_OUT)))
+        row.update(usage=u,**a.settle(u,n,MAX_OUT))
+        self.assertEqual(review_budget.charges(row),(ceiling,ceiling))
+        self.assertEqual(a.totals()[1],PAIR)
+        self.assertEqual(a.offer(100,1)[0],'pair_budget')
+        self.assertEqual(a.close()['pending_requests'],0)
+
+    def test_missing_receipt(self):
+        a=Account()
+        raw=b'{"max_tokens":100}'
+        a.prepare(raw,dict(max_output=100,body_sha256=hashlib.sha256(raw).hexdigest()),[])
+        with self.assertRaises(ValueError): a.offer(len(raw),100)
+        self.assertIsNone(a.close()['inflight_micro'])

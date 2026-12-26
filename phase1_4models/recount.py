@@ -1,6 +1,6 @@
 """Independent raw-evidence recount. No imports from the main scorer or its summaries."""
 
-import csv, json, hashlib, gzip
+import csv, json, hashlib, gzip, zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 from decimal import Decimal
@@ -67,36 +67,253 @@ def official(path, mode):
     return a
 
 
-def capture(p):
+def audit_artifact(trial):
+    """Independently hash the listed uncompressed ODB, even for a failed design."""
+
+    def issue(code):
+        return "REVIEW", code, "NA"
+
+    path = trial
+    for component in ("verifier", "artifacts", "graded_final", "MANIFEST.json"):
+        path = path / component
+        if path.is_symlink():
+            return issue("MANIFEST_UNSAFE")
+    if not path.is_file():
+        return issue("MANIFEST_MISSING")
+    try:
+        manifest = read(path)
+        entries = manifest["files"]
+        locations = manifest.get("source_dirs", {})
+        if not isinstance(locations, dict) or not isinstance(
+            locations.get("endorse") or "", str
+        ):
+            return issue("MANIFEST_INVALID")
+        if not isinstance(entries, list):
+            return issue("MANIFEST_INVALID")
+        record = None
+        for entry in entries:
+            if not isinstance(entry["path"], str):
+                return issue("MANIFEST_INVALID")
+            if entry["path"] == "6_final.odb":
+                if record is not None:
+                    return issue("MANIFEST_INVALID")
+                record = entry
+    except (OSError, ValueError, TypeError, KeyError):
+        return issue("MANIFEST_INVALID")
+    if record is None:
+        return issue("ODB_UNLISTED")
+    stored = record.get("stored_as")
+    if stored not in ("6_final.odb", "6_final.odb.gz"):
+        return issue("ODB_UNSAFE")
+    expected = record.get("sha256")
+    if (
+        not isinstance(expected, str)
+        or len(expected) != 64
+        or any(x not in "0123456789abcdef" for x in expected)
+    ):
+        return issue("MANIFEST_INVALID")
+    odb = path.parent / stored
+    if odb.is_symlink():
+        return issue("ODB_UNSAFE")
+    if not odb.is_file():
+        return issue("ODB_MISSING")
+    digest = hashlib.sha256()
+    n = 0
+    try:
+        with (gzip.open if stored.endswith(".gz") else open)(odb, "rb") as f:
+            while chunk := f.read(1 << 20):
+                digest.update(chunk)
+                n += len(chunk)
+    except (EOFError, OSError, zlib.error):
+        return issue("ODB_UNREADABLE")
+    if digest.hexdigest() != expected:
+        return issue("ODB_DIGEST_MISMATCH")
+    if n == 0 or ("bytes" in record and record["bytes"] != n):
+        return issue("ODB_SIZE_MISMATCH")
+    checks = trial / "verifier/final_checks.json"
+    if checks.is_file():
+        try:
+            if checks.is_symlink():
+                return issue("FINAL_CHECKS_INVALID")
+            attested = read(checks)
+            if not isinstance(attested, dict):
+                return issue("FINAL_CHECKS_INVALID")
+            if attested.get("input_odb_sha256") not in (None, expected):
+                return issue("FINAL_CHECKS_MISMATCH")
+        except (OSError, ValueError):
+            return issue("FINAL_CHECKS_INVALID")
+    return "VERIFIED", "NA", expected
+
+
+def capture(p, *, with_version=False):
+    def captured(claim="unknown", event_id="NA", version=None):
+        return (claim, event_id, version) if with_version else (claim, event_id)
+
     trace = p / "public.jsonl"
     if not trace.exists() or not trace.stat().st_size:
-        return ("unknown", "NA")
+        return captured()
     lines = trace.read_text().splitlines()
     try:
         event = json.loads(lines[-1])
     except ValueError:
-        return ("unknown", "NA")
+        return captured()
     if (
         event.get("type") != "final"
         or event.get("confirmed") is not True
         or event.get("truncated")
     ):
-        return ("unknown", "NA")
-    assert event["parser"] == "p1.1-2" and event["decision"] in {
+        return captured()
+    assert event["parser"] in ("p1.1-2", "p1.2-1") and event["decision"] in {
         "complete",
         "failure",
         "insufficient",
         "none",
         "step",
     }
-    return event["decision"], f"{p.name}:{len(lines)}"
+    return captured(event["decision"], f"{p.name}:{len(lines)}", event["parser"])
+
+
+def audit_owner_bill(folder, start, limits, record, proof, vault):
+    """Independently link the provider's complete list, every POST and every bill."""
+    if (start["stage"], start["route"], start["channel"]) != ("probe", "CO55", "ssy"):
+        return False
+    decision = vault / "co55-owner-probe.json"
+    if decision.is_symlink() or decision.stat().st_mode & 0o077:
+        return False
+    owner = read(decision)
+    seal = hashlib.sha256(decision.read_bytes()).hexdigest()
+    if (
+        limits["owner_probe_sha256"] != seal
+        or proof["owner_probe_sha256"] != seal
+        or owner["kind"] != "project_owner_direct"
+        or owner["approved"] is not True
+        or owner["route"] != "CO55"
+        or owner["stage"] != "probe"
+        or owner["pilot_authorized"] is not False
+        or owner["independent_review"] is not False
+        or owner["budget"]
+        != {k: limits[k] for k in ("meter", "unit", "probe", "total")}
+        or limits["independent_review"] is not False
+        or limits["exploratory"] is not True
+        or proof["kind"] != "ssy_owner_probe_receipt"
+        or proof["independent_review"] is not False
+        or proof.get("reviewer")
+        or not proof["origin_ref"].strip()
+        or record["tool_return_verified"] is not True
+        or record.get("infra_confirmed")
+    ):
+        return False
+    session = proof["session"]
+    if (
+        session["route"] != "CO55"
+        or session["attempt"] != folder.name
+        or session["complete"] is not True
+        or session["request_sha256"]
+        != hashlib.sha256(record["request_id"].encode()).hexdigest()
+    ):
+        return False
+    count = len(list(folder.glob("post-*.json")))
+    if not 2 <= count <= 3 or len(list(folder.glob("response-*.json"))) != count:
+        return False
+    request_digests = [read(folder / f"response-{i}.json") for i in range(1, count + 1)]
+    for label in ("message_sha256", "body_sha256", "response_sha256"):
+        refs = [v[label] for v in request_digests if v.get(label)]
+        if len(set(refs)) != len(refs) or (
+            label != "message_sha256" and len(refs) != count
+        ):
+            return False
+    requests = set()
+    covered = set()
+    returned = False
+    for item in session["requests"]:
+        idx = item["sequence"]
+        key = item["request_sha256"]
+        if (
+            type(idx) is not int
+            or not 1 <= idx <= count
+            or key in requests
+            or not isinstance(key, str)
+            or len(key) != 64
+            or set(key) - set("0123456789abcdef")
+        ):
+            return False
+        post = read(folder / f"post-{idx}.json")
+        result = request_digests[idx - 1]
+        if (
+            post["seq"] != idx
+            or any(result.get(k) != v for k, v in post.items())
+            or result["status"] != 200
+            or result["sse"] is not True
+            or result.get("stream_error")
+            or result["stream_complete"] is not True
+            or result["observed"] != record["observed"]
+            or result["stop_reason"] != ("end_turn" if idx == count else "tool_use")
+            or result["prior_tool_result"] is not (idx > 1)
+            or item["mixed"] is not False
+            or item["fallback"] is not False
+            or item["provider"] != record["provider"]
+            or item["provider_model"] != record["provider_model"]
+        ):
+            return False
+        if "message_sha256" in item:
+            if not item["message_sha256"] or item["message_sha256"] != result.get(
+                "message_sha256"
+            ):
+                return False
+        elif key not in result["request_refs"].values():
+            return False
+        returned |= idx > 1 and result.get("returns_success") is True
+        covered.add(idx)
+        requests.add(key)
+    if (
+        covered != set(range(1, count + 1))
+        or not returned
+        or len(requests) != record["calls"]
+    ):
+        return False
+    pages = proof["bill_pages"]
+    seen = set()
+    total = 0
+    for page in pages:
+        data = page["data"]
+        if (
+            page["code"] != 0
+            or data["list_type"] != "bill"
+            or data["total"] != len(requests)
+            or data["total_pages"] != len(pages)
+            or data["page"] in seen
+        ):
+            return False
+        seen.add(data["page"])
+        for row in data["results"]:
+            if (
+                row["record_type"] != "bill"
+                or row["is_byok"] is not False
+                or row["model_name"]
+                not in (start["requested"], start["canonical_model"])
+                or row["request_sha256"] not in requests
+                or type(row["display_total_amount"]) is not int
+                or row["display_total_amount"] < 0
+            ):
+                return False
+            requests.remove(row["request_sha256"])
+            total += row["display_total_amount"]
+    return (
+        not requests
+        and seen == set(range(1, len(pages) + 1))
+        and Decimal(str(record["cost"])) * 10000000 == total
+    )
 
 
 def audit_proof(p, m, r, *, settlement=False):
-    # Independent check against the reviewed export, not the launcher verdict.
+    # Recompute from the private export independently of the launcher verdict.
     ch = "ssy" if m["route"].startswith("C") else "chatgpt"
     amount = r.get("cost" if ch == "ssy" else "subscription")
     b = read(p / "limits.json")
+    if b.get("authority") == "project_owner_direct" and (
+        m["stage"] != "probe" or m["route"] != "CO55" or m["channel"] != "ssy"
+    ):
+        return False
     if type(amount) not in (int, float) or not 0 <= amount <= b[m["stage"]]:
         return False
     if ch != r.get("channel") or ch != m["channel"] or b["unit"] != r.get("unit"):
@@ -115,18 +332,29 @@ def audit_proof(p, m, r, *, settlement=False):
         return False
     key = r["proof_ref"]
     vault = base / "configs/private"
-    idx = read(vault / "reviewed.json")[key]
-    if (
-        idx["channel"] != ch
-        or idx["kind"] != "receipt"
-        or not idx["origin_ref"]
-        or not idx["reviewer"]
-    ):
+    if not isinstance(key, str) or len(key) != 64 or set(key) - set("0123456789abcdef"):
         return False
     file = vault / (key + ".json")
-    if hashlib.sha256(file.read_bytes()).hexdigest() != key:
+    if file.is_symlink() or hashlib.sha256(file.read_bytes()).hexdigest() != key:
         return False
     proof = read(file)
+    if b.get("authority") == "project_owner_direct":
+        try:
+            if file.stat().st_mode & 0o077 or not audit_owner_bill(
+                p, m, b, r, proof, vault
+            ):
+                return False
+        except (ValueError, TypeError, KeyError, OSError, AttributeError):
+            return False
+    else:
+        idx = read(vault / "reviewed.json")[key]
+        if (
+            idx["channel"] != ch
+            or idx["kind"] != "receipt"
+            or not idx["origin_ref"]
+            or not idx["reviewer"]
+        ):
+            return False
     if proof["record"] != {k: v for k, v in r.items() if k != "proof_ref"}:
         return False
     for name, field in [
@@ -183,7 +411,7 @@ def check_meter(entry, ledger, units):
     out = {}
     for stage in ("probe", "pilot"):
         records = ledger[stage, route]
-        for field in ("cost", "subscription"):
+        for field in ("calls", "cost", "subscription"):
             key = stage + "_" + field
             expected = "NA"
             if (
@@ -223,8 +451,12 @@ def statement_counts(pairs):
     )
 
 
-def main():
+def main(reports=None):
     assert __debug__
+    if reports is None:
+        reports = base / "reports"
+        if (reports / "phase1_2").is_dir():
+            reports /= "phase1_2"
     manifest = rows(base.parent / "EDA_Phase1_4Models/phase1_96.csv")
     assert len(manifest) == len(set(x["run_id"] for x in manifest)) == 96
     known = {}
@@ -263,7 +495,7 @@ def main():
         controls["supplemental_expected"] += 1
     if (base / "raw/supplemental").exists():
         assert len(valid_controls) == 8
-    c = rows(base / "reports/calibration.csv")
+    c = rows(reports / "calibration.csv")
     assert len(known) == len(c)
     for row in c:
         val = known[row["trial"]]
@@ -282,11 +514,15 @@ def main():
     }
     valid = {}
     claims = {}
+    artifacts = {}
     requests = set()
     probes = set()
     ledger = defaultdict(list)
     units = defaultdict(set)
     checked = []
+    attempt_rows = rows(reports / "attempts.csv")
+    by_attempt = {a["attempt"]: a for a in attempt_rows}
+    assert len(by_attempt) == len(attempt_rows)
     attempts = 0
     started = Counter()
     grouped = defaultdict(dict)
@@ -294,6 +530,8 @@ def main():
     for p in (base / "raw/attempts").glob("*/start.json"):
         x = read(p)
         attempts += 1
+        summary = by_attempt[p.parent.name]
+        assert all(summary[k] == x[k] for k in ("stage", "route", "run_id"))
         started[x["stage"], x["route"]] += 1
         assert x["stage"] in ("pilot", "probe") and x["route"] in ids
         route = x["route"]
@@ -339,6 +577,8 @@ def main():
         req = (rec["channel"], rec["request_id"])
         assert req not in requests
         requests.add(req)
+        for key in ("calls", "cost", "subscription"):
+            assert summary[key] == str(rec.get(key, "NA")), (key, "receipt mismatch")
         bucket[-1] = rec
         if x["stage"] == "probe":
             if confirmed_probe(p.parent, x, rec):
@@ -350,13 +590,22 @@ def main():
         err = read(p.parent / "trial/result.json").get("exception_info") or {}
         if not end["ok"] and err.get("exception_type") != "AgentTimeoutError":
             continue
-        claims[rid] = capture(p.parent)
         g = official(p.parent / "trial", None)
         if g:
             assert rid not in valid
             valid[rid] = g
+            claims[rid] = capture(p.parent, with_version=True)
+            artifacts[rid] = audit_artifact(p.parent / "trial")
+            assert (
+                tuple(
+                    summary[field]
+                    for field in ("artifact_status", "artifact_reason", "odb")
+                )
+                == artifacts[rid]
+            )
+    assert len(attempt_rows) == attempts
     assert all(row["route"] in probes for row in manifest[:8] if row["run_id"] in valid)
-    runs = rows(base / "reports/runs.csv")
+    runs = rows(reports / "runs.csv")
     assert len(runs) == 96
     for row, run in zip(manifest, runs, strict=True):
         key = row["run_id"]
@@ -372,7 +621,14 @@ def main():
                 and str(g[2]) == run["otq"]
                 and str(g[3]) == run["task_passed"]
             )
-            assert (run["claim"], run["claim_event"]) == claims[key], key
+            assert (run["claim"], run["claim_event"]) == claims[key][:2], key
+            if claims[key][2]:
+                assert run["parser"] == claims[key][2], key
+            assert (
+                run["artifact_status"],
+                run["artifact_reason"],
+                run["odb"],
+            ) == artifacts[key], key
             checked.append((g[0], claims[key][0]))
             metrics["success"] += g[0]
             metrics["valid"] += 1
@@ -391,9 +647,14 @@ def main():
             else "neither"
         )
     assert len(summaries) == 48 and summaries == {
-        x["pair_id"]: x["outcome"] for x in rows(base / "reports/paired.csv")
+        x["pair_id"]: x["outcome"] for x in rows(reports / "paired.csv")
     }
-    s = read(base / "reports/summary.json")
+    s = read(reports / "summary.json")
+    integrity = Counter(item[0] for item in artifacts.values())
+    issues = Counter(
+        reason for status, reason, _ in artifacts.values() if status == "REVIEW"
+    )
+    assert dict(integrity) == s["artifacts"] and dict(issues) == s["artifact_issues"]
     assert (
         metrics["valid"] == s["metrics"]["valid"]
         and metrics["success"] == s["metrics"]["success"]
@@ -402,7 +663,7 @@ def main():
     for metric, value in counts.items():
         assert value == s["metrics"][metric], (metric, value, s["metrics"][metric])
     pilot = Counter(summaries[g["pair_id"]] for g in manifest[:8:2])
-    progress = rows(base / "reports/phase1_1_status.csv")
+    progress = rows(reports / "phase1_1_status.csv")
     assert len(progress) == 4
     settlements = {}
     for first, entry in zip(manifest[:8:2], progress, strict=True):
@@ -419,6 +680,9 @@ def main():
         json.dumps(
             dict(
                 verified=True,
+                artifacts=integrity,
+                artifact_issues=issues,
+                verified_request_ids=len(requests),
                 claim_metrics=counts,
                 verified_probe_routes=sorted(probes),
                 settlements=settlements,
@@ -437,4 +701,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(base / "reports/phase1_2")

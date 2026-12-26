@@ -111,13 +111,14 @@ def terminal_event(route, last, turn_done, saved):
         text = safe(saved.strip())
         if text != last.get("text", "").strip():
             return None
+    truncated = last.get("truncated", False) or len(saved) > 16000
     return dict(
         type="final",
         confirmed=True,
         text=text,
         parser=PARSER_VERSION,
-        decision=classify(text),
-        truncated=last.get("truncated", False) or len(saved) > 16000,
+        decision="unknown" if truncated else classify(text, PARSER_VERSION),
+        truncated=truncated,
         source=last["source"],
     )
 
@@ -256,9 +257,19 @@ for path in /run/docker.sock /var/run/docker.sock /tests /solution /auth /inputs
             remaining = int(57600 - (time.monotonic() - start))
             if remaining <= 0:
                 raise asyncio.TimeoutError()
+            record = os.getenv("P1_PAIR_TRACE") == "1"
+            if record:
+                def append_tool(event):
+                    with (self.out / "private-tools.jsonl").open("a") as f:
+                        print(json.dumps(dict(event, timestamp=time.time(), training_use="evaluation_only"),
+                                         ensure_ascii=False),file=f)
+                append_tool(dict(event="start",command=command))
             result = await environment.exec(
                 command=command, cwd="/app", user="ic_atlas", timeout_sec=remaining
             )
+            if record:
+                append_tool(dict(event="result", exit=result.return_code, stdout=result.stdout or "",
+                                 stderr=result.stderr or ""))
             return dict(
                 exit=result.return_code,
                 stdout=(result.stdout or "")[-60000:],

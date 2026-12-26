@@ -1,0 +1,375 @@
+--- a/checks.py
++++ b/checks.py
+@@ -3,18 +3,20 @@
+ from pathlib import Path
+ from decimal import Decimal
+ import core, manage, receipts
+-from pair_budget import require,Account,MILLION,ceil,KEYS
++from pair_budget import require,MILLION,ceil,KEYS
++from budget_v2 import Account,MAX_OUT,hold_a
+ here=Path(__file__).resolve().parent
+ sys.path.append(str(here.parent/'owner'))
+ import broker as legacy, channel
+ from broker import save,digest
+ decision=here/'scope.json'
+-grant_file=here/'owner-redo.json'
++grant_file=here/'owner-v2.json'
+ def auth_ok(mode):
+     require(__debug__ and mode in ('A','B'),'mode')
+     for f in [decision,grant_file]:
+         require(f.is_file() and not f.is_symlink() and not f.stat().st_mode&0o077 and f.stat().st_uid==os.getuid(),'owner_record')
+     grant=core.load(grant_file)
++    require(grant['experiment']=='gcd-v2' and grant['automatic_paid_retries'] is False and grant['model']==channel.MODEL,'grant_scope')
+     require(grant['consent_sha256']==receipts.pin(here/'consent.json'),'consent')
+     require(grant['scope_sha256']==receipts.pin(decision),'scope_changed')
+     require(grant['approved'] is True and grant['authority']=='project_owner_direct' and grant['new_cny']==100 and grant['independent_review'] is False,'approval')
+@@ -26,9 +28,10 @@
+     return grant
+ def file_pins():
+     files=[core.ROOT/f for f in ('pair_budget.py','live.py','manage.py','core.py','client_boot.py','platform_check.py','adapters.py','relay.py','receipts.py','provenance.py','owner_probe.py','mock_cli.py','cpu_docker/guest/bridge_test.py','gcd_guard.py','report.py','recount.py')]
+-    files+=[here/f for f in ('guest.py','wire.py','start_vm.py','pair_broker.py','checks.py','forward.py','guest-original.sh','estimate.json')]
++    files+=[here/f for f in ('guest.py','wire.py','start_vm.py','pair_broker.py','checks.py','forward.py','guest-original.sh','budget_v2.py','review_budget.py','fixture_v2.py')]
+     files+=[here.parent/'owner'/f for f in ('broker.py','channel.py')]+[decision]
+-    files+=list((here/'overlay').glob('*.py'))+[here/name for name in ['gate_control.py','rates.json','calibration.json','docker-delta.json','restore.py','review.py','audit.py','dry_review.py','test_offline.py','consent.json','issue.sh','grant.py','cal/RAW_SHA256SUMS','cost-analysis.json','fresh.py','exposure.py','independent.py','verify_cal.py','cal_vm.py','disk_cache.py']]
++    files+=list((here/'overlay').glob('*.py'))+[here/name for name in ['gate_control.py','rates.json','calibration.json','docker-delta.json','restore.py','review.py','audit.py','dry_review.py','test_offline.py','archive_boot.py','fresh.py']]
++    files+=[here.parent/'gcd-redo/cal/RAW_SHA256SUMS']
+     return {str(f.relative_to(core.ROOT)):receipts.pin(f) for f in files}
+ 
+ def verify_pins(mode):
+@@ -58,14 +61,16 @@
+         require(review['manifest']==core.load(here/'A/closed.json')['manifest'] and (a/'end.json').is_file(),'A_manifest')
+         require(core.load(a/'limits.json')['owner_pair_sha256']==receipts.pin(decision),'A_scope')
+         meter=core.load(here/'A/budget.json')
+-        require(meter['final_meter_observed'] and meter['guard_micro']<=52*MILLION and not meter['inflight_micro'],'A_budget')
+-        require(core.load(here/'A-exposure.json')['hold_for_A_micro']==52*MILLION,'A_reservation')
++        from review_budget import exposure
++        proof=exposure(here,a)
++        require(proof['hold_for_A_micro']==hold_a(meter) and proof==core.load(here/'A-exposure.json'),'A_reservation')
+         allowed.add(a)
+     require(set((here/'attempts').iterdir())==allowed,'redo_history')
+ 
+ def fetch_meter():
+     m,=[v for v in channel.get('models') if v.get('id')==channel.MODEL]
+-    require(m.get('api_name')==channel.MODEL and '/v1/messages' in m['support_apis']
++    require(m.get('api_name')==channel.MODEL and type(m.get('max_tokens')) is int
++            and m['max_tokens']>=MAX_OUT and m.get('context_window',0)>=600000+4096+MAX_OUT and '/v1/messages' in m['support_apis']
+             and m['pricing']==core.load(here/'rates.json')['pricing']
+             and all(m['pricing'][k]==v for k,v in dict(price=0,input_price=28,output_price=140,cached_price=1.4,currency='CNY').items()),'pricing')
+     b=legacy.balance()
+@@ -91,9 +96,7 @@
+         self.start=snapshot()
+         save(results/'member-start.json',self.start)
+         self.first=self.start if mode=='A' else core.load(here/'A/member-start.json')
+-        # Charge 52 CNY against the pair before B, including both 2 CNY cushions.
+-        # B uses its own member high-water plus that fixed hold. No cost is attributed
+-        # from the shared meter over the long closed-gateway gap.
++        # A is closed and independently recounted. Keep its padded guard and another CNY 2.
+         hold=0 if mode=='A' else core.load(here/'A-exposure.json')['hold_for_A_micro']
+         self.account=Account(hold)
+         if mode=='B':
+@@ -105,7 +108,7 @@
+         require(self.pin==(receipts.pin(decision),receipts.pin(grant_file)),'auth_change')
+         require(self.first['scope']==self.start['scope']==now['scope'],'meter_scope')
+         change=now['micro']-self.start['micro']
+-        self.account.snapshot(change,self.account.previous+change)
++        self.account.snapshot(change,now['micro']-self.first['micro'])
+     def finish(self):
+         verified=False
+         try:
+--- a/forward.py
++++ b/forward.py
+@@ -8,11 +8,12 @@
+     hdr,row=request(req,prior,slot,data)
+     import checks
+     meter.observe(checks.snapshot())
+-    auth=channel.auth()
+-    co=channel.connect()
++    co=None
+     try:
++        data=meter.account.prepare(data,row,prior)
++        auth=channel.auth()
++        co=channel.connect()
+         co.sock.settimeout(240)
+-        row.update(meter.account.authorize(len(data),row['max_output']))
+         row.update(tls=co.sock.version(),sent_at=time.time())
+         save(ledger/f'post-{n}.json',row)
+         fd=os.open(ledger,os.O_RDONLY|os.O_DIRECTORY)
+@@ -48,6 +49,6 @@
+         row['closed_reason']=str(e) if type(e) is ValueError and str(e).isidentifier() else type(e).__name__
+         raise
+     finally:
+-        co.close()
++        if co is not None: co.close()
+         save(ledger/f'response-{n}.json',row)
+-        print('POST',n,row.get('status','unknown'),row.get('observed','unknown'),row.get('stop_reason','unknown'),'tools',len(row.get('tools',[])),'used guard',meter.account.used/1e6,flush=True)
++        print('POST' if 'sent_at' in row else 'NOT_SENT',n,row.get('status','unknown'),row.get('observed','unknown'),row.get('stop_reason','unknown'),'tools',len(row.get('tools',[])),'used guard',meter.account.used/1e6,flush=True)
+--- a/gate_control.py
++++ b/gate_control.py
+@@ -1,4 +1,4 @@
+-"""Trusted broker-to-runner budget stops. A client message cannot authorize a stop."""
++"""Trusted broker-to-runner budget and output stops. A client message cannot authorize a stop."""
+ 
+ import asyncio
+ import json
+@@ -6,7 +6,7 @@
+ import tempfile
+ import time
+ 
+-CODES = ("slot_budget", "pair_budget")
++CODES = ("slot_budget", "pair_budget", "input_cap", "request_cap")
+ MARKER = "relay-stop.json"
+ OUTPUT = "max_tokens"
+ 
+--- a/guest.py
++++ b/guest.py
+@@ -82,6 +82,10 @@
+         from gate_control import receive
+         receive(p,nrequests,result)
+         payload = base64.b64decode(result["payload"], validate=True)
++        if "output_stop" in result:
++            # No partial tool calls or synthetic client continuations on truncation.
++            self.close_connection = True
++            return
+         self.send_response(result["status"])
+         self.send_header("Content-Type", result["type"])
+         self.send_header("Content-Length", str(len(payload)))
+--- a/pair_broker.py
++++ b/pair_broker.py
+@@ -68,6 +68,8 @@
+     else:
+         assert mode=='test'
+         import mock_cli
++        from fixture_v2 import Fixture
++        fixture=Fixture(results)
+         mock_cli.PROMPT=core.prompt(slot)
+         srv=http.server.HTTPServer(('127.0.0.1',0),mock_cli.Fake)
+         srv.trace=[]
+@@ -89,6 +91,7 @@
+                 meter.finish()
+             else:
+                 save(results/'trace.json',srv.trace)
++                fixture.close()
+                 srv.shutdown()
+                 srv.server_close()
+             return
+@@ -102,6 +105,11 @@
+             assert hashlib.sha256(data).hexdigest()==req['sha']
+             if mode!='test':
+                 reply=forward(req,data,prior,slot,meter,ledger)
++                from gate_control import completed
++                reply=completed(reply,prior[-1],channel.MODEL,meter.account.inflight)
++                if "output_stop" in reply:
++                    stopped=True
++                    save(results/'stopped.json',dict(sequence=count,code="max_tokens",ts=time.time(),forwarded=True))
+                 w.send(reply)
+                 continue
+         except Exception as e:
+@@ -117,6 +125,7 @@
+             w.send(reply)
+             continue
+         o=json.loads(data)
++        fixture.prepare(req,data,prior,slot)
+         print("LOCAL",len(data),o["max_tokens"],o.keys(),flush=True)
+         o.pop("metadata",None)
+         save(results/f"test-{len(prior)+1}.json",dict(req,body=base64.b64encode(json.dumps(o).encode()).decode()))
+@@ -124,9 +133,8 @@
+         co.request('POST','/api/v1/messages',body=data,headers={'Content-Type':'application/json'})
+         resp=co.getresponse()
+         raw=resp.read()
+-        row=dict(status=resp.status)
+-        legacy.summarize(raw,resp.headers,row)
+-        prior.append(row)
+-        save(results/f"result-{len(prior)}.json",row)
+-        w.send(dict(status=resp.status,type=resp.getheader("Content-Type"),payload=base64.b64encode(raw).decode()))
++        reply=fixture.complete(raw,resp,prior)
++        if "output_stop" in reply:
++            stopped=True
++        w.send(reply)
+         co.close()
+--- a/restore.py
++++ b/restore.py
+@@ -3,7 +3,7 @@
+ import core
+ from evidence.p12.continuation.disk_cache import digest,restore
+ root=Path(__file__).resolve().parent
+-archive=root
++archive=root.parent/"gcd-redo"
+ def scratch():
+     d=Path((root/"scratch").read_text().strip())
+     assert d.parent==Path("/tmp") and d.resolve()==d and d.name.startswith("co55-check-")
+--- a/review.py
++++ b/review.py
+@@ -1,5 +1,6 @@
+ """Offline scientific audit and immutable import. No model request capability is used here."""
+ import fcntl,sys,subprocess,os,json,shutil,re,time
++import review_budget
+ from audit import exports,digest,scores,tools
+ from pathlib import Path
+ import core,manage,report,recount,receipts
+@@ -33,7 +34,7 @@
+     ended=None
+     link=[]
+     ok=True
+-    issued=high=low=held=0
++    issued=high=low=held=slot_total=slot_held=0
+     first=0 if vm.name=='A' else core.load(here/'A-exposure.json')['hold_for_A_micro']
+     maximum=start=end=ntools=0
+     provider=set()
+@@ -49,21 +50,16 @@
+         seen.add(a['body_sha256'])
+         error_returns+=int(bool(a['returned']) and not a['returns_success'])
+         assert sorted(a['returned'])==sorted(link) and (i==1 or (ended=='tool_use' and link))
+-        assert 0<a['input_bytes']<=600000 and 0<a['max_output']<=8192
+-        held=((56*(a['input_bytes']+4096)+140*a['max_output'])*12+9)//10+10000
++        slot_held,held=review_budget.verify(a,slot_total,issued,first)
+         maximum=max(maximum,held)
+-        assert held==a['reserve_micro']<=42000000
+-        slot=max(issued,a['delta_micro'])
+-        assert slot==a['prior_guard_micro'] and slot+held<=48000000
+-        assert a['pair_delta_micro']==first+a['delta_micro']
+-        total=max(first+slot,a['pair_delta_micro'])
+-        assert total==a['prior_pair_guard_micro'] and total+held<=100000000
+         if i==1:start=a['sent_at']
+         end=b.get('finished_at',a['sent_at'])
+         posts.append(dict(sequence=i,status=b.get('status','NA'),model=b.get('observed','unknown'),
+                           sent_at=a['sent_at'],finished_at=b.get('finished_at','NA'),usage=b.get('usage'),
+                           tools=len(b.get('tools',[])),stop=b.get('stop_reason','NA'),
+-                          reservation=held/1e6,source='gateway',billing='PENDING_REVIEW'))
++                          reservation=held/1e6,slot_reservation=slot_held/1e6,
++                          requested_output=a['requested_output'],max_output=a['max_output'],
++                          source='gateway',billing='PENDING_REVIEW'))
+         if 'booked_micro' not in b:
+             ok=False
+             continue
+@@ -86,21 +82,38 @@
+         high+=upper
+         charged=(upper*12+9)//10+10000
+         assert charged==b['booked_micro']<=held
++        slot_charge,pair_charge=review_budget.charges(b)
++        assert pair_charge==charged
++        slot_total+=slot_charge
++        slot_held=0
+         issued+=charged
+         held=0
+     meter=core.load(vm/'budget.json')
++    assert meter['slot_usage_micro']==slot_total and meter['slot_inflight_micro']==slot_held
+     assert meter['usage_guard_micro']==issued and meter['inflight_micro']==held
+     assert meter['guard_micro']==max(issued,meter['delta_micro'])+held
+     stopped=core.load(vm/'stopped.json')['code'] if (vm/'stopped.json').exists() else None
+     declined=None
+-    if stopped=='slot_budget':
+-        denied=core.load(p/f'response-{n+1}.json')
+-        assert denied['closed_reason']=='slot_budget' and 'sent_at' not in denied and not (p/f'post-{n+1}.json').exists()
+-        assert sorted(denied['returned'])==sorted(link)
+-        error_returns+=int(bool(denied['returned']) and not denied['returns_success'])
+-        bound=((56*(denied['input_bytes']+4096)+140*denied['max_output'])*12+9)//10+10000
+-        assert issued+bound>48000000 or meter['delta_micro']+bound>48000000
+-        declined=dict(ordinal=n+1,bytes=denied['input_bytes'],reserve_cny=bound/1e6,issued_plus_proposed_cny=(issued+bound)/1e6,forwarded=False)
++    if stopped in ('slot_budget','pair_budget','request_cap','input_cap','max_tokens'):
++        seq=n if stopped=='max_tokens' else n+1
++        assert core.load(p/'relay-stop.json')==dict(reason=stopped,seq=seq,inflight=0)
++        assert core.load(vm/'stopped.json')['sequence']==seq and held==0
++        assert not (p/f'post-{n+1}.json').exists()
++        events=list(map(json.loads,(p/'public.jsonl').read_text().splitlines()))
++        kind='output_limited' if stopped=='max_tokens' else 'budget_stopped'
++        assert [x['type'] for x in events if x['type'] in ('output_limited','budget_stopped','final')]==[kind]
++        if stopped=='max_tokens':
++            assert ended==stopped and core.load(vm/'stopped.json')['forwarded'] is True
++        else:
++            denied=core.load(p/f'response-{n+1}.json')
++            assert denied['closed_reason']==stopped and 'sent_at' not in denied
++            assert sorted(denied['returned'])==sorted(link)
++            error_returns+=int(bool(denied['returned']) and not denied['returns_success'])
++            base,bound=review_budget.verify(denied,slot_total,issued,first,stopped)
++            declined=dict(ordinal=n+1,bytes=denied['input_bytes'],slot_reserve_cny=base/1e6,
++                          reserve_cny=bound/1e6,forwarded=False)
++    elif ended=='max_tokens':
++        raise ValueError('missing_output_stop')
+     if not (vm/'usage.json').exists():save(vm/'usage.json',posts)
+     else:assert core.load(vm/'usage.json')==posts
+     return dict(model=next(iter(provider),'unknown'),effort_requested='high',effort_actual='unknown',
+@@ -109,6 +122,8 @@
+                 estimate_cny=[low/1e6,high/1e6],estimate_complete=ok,actual_cny='NA',
+                 guard_cny=meter['guard_micro']/1e6,inflight_cny=held/1e6,max_reserve_cny=maximum/1e6,
+                 billing=receipts.state(p),end_reason=ended,gate_closed=stopped,declined=declined,
++                output_limited=stopped=='max_tokens',
++                local_reductions=sum(q['max_output']<q['requested_output'] for q in posts),
+                 transport_complete=bool(ok and n and n==closed['requests'] and not stopped and ended=='end_turn'),
+                 upstream_fallback='unknown',upstream_retry='unknown',subscription='NA')
+ 
+@@ -147,7 +162,9 @@
+             aux[section]=dict(passed=sum(v['state']=='PASS' for v in tests),required=len(tests),
+                  outstanding=[dict(id=v['id'],state=v['state'],reason=v.get('reason','')[:180]) for v in tests if v['state']!='PASS'])
+         aux['grading_status']=r['grading_status']
+-    if not billing['transport_complete'] and not s['timeout']:invalid=invalid or 'incomplete_session'
++    aux['official_score_available']=s['final_quality_score']!='NA'
++    if not billing['transport_complete'] and not s['timeout']:
++        invalid=invalid or ('output_limited' if billing['output_limited'] else 'incomplete_session')
+     if t['unreturned_tools'] and not s['timeout']:invalid=invalid or 'tool_incomplete'
+     if billing['billing']=='QUARANTINE':invalid='evidence_mismatch'
+     valid=invalid is None
+@@ -168,4 +185,8 @@
+         r=analyze(vm,p)
+         if not (vm/'review.json').exists():save(vm/'review.json',r)
+         else:assert core.load(vm/'review.json')==r
++        if vm.name=='A':
++            proof=review_budget.exposure(here,p)
++            if not (here/'A-exposure.json').exists():save(here/'A-exposure.json',proof)
++            else:assert core.load(here/'A-exposure.json')==proof
+         print({k:v for k,v in r.items() if k not in ('manifest','functional','physical')})
+--- a/scope.json
++++ b/scope.json
+@@ -1,5 +1,5 @@
+ {
+-  "experiment": "gcd-redo",
++  "experiment": "gcd-v2",
+   "slots": [
+     "p1v2-gcd-CO55-r1-A",
+     "p1v2-gcd-CO55-r1-B"
+@@ -12,5 +12,11 @@
+   "candidate": "6332783c1bdc07fa481145a7ecdba54d816284eb31d75b388488cbe1c589f130",
+   "task_seconds": 57600,
+   "checkpoints": 12,
+-  "requires_separate_spend_authorization": true
++  "requires_separate_spend_authorization": true,
++  "policy": "dual-limit-v2",
++  "output_tiers": [
++    32768,
++    16384,
++    8192
++  ]
+ }
+--- a/start_vm.py
++++ b/start_vm.py
+@@ -90,7 +90,7 @@
+         check
+         if f == "run-check.sh"
+         else out / f
+-        if f in ("guest.py", "wire.py") else out / "overlay" / f if (out / "overlay" / f).is_file()
++        if f in ("guest.py", "wire.py", "gate_control.py") else out / "overlay" / f if (out / "overlay" / f).is_file()
+         else root / f
+     )
+     if f == "client_boot.py":
+@@ -103,7 +103,7 @@
+                 "https://router.shengsuanyun.com/api", "http://127.0.0.1:14455/api"
+             ).replace(
+                 'ENABLE_TOOL_SEARCH="0",',
+-                'ENABLE_TOOL_SEARCH="0", CLAUDE_CODE_MAX_OUTPUT_TOKENS="8192", CLAUDE_CODE_MAX_RETRIES="0", API_TIMEOUT_MS="600000",',
++                'ENABLE_TOOL_SEARCH="0", CLAUDE_CODE_MAX_OUTPUT_TOKENS="32768", CLAUDE_CODE_MAX_RETRIES="0", API_TIMEOUT_MS="600000",',
+             )
+         )
+     dest = "/run-check.sh" if f == "run-check.sh" else "/repo/phase1_4models/" + f
+@@ -124,8 +124,12 @@
+     )
+ for dest,src in staged.items():
+     assert cmd("debugfs","-R","cat "+dest,"root.new",capture_output=True).stdout==src.read_bytes(),dest
++from gate_control import OUTPUT, __file__ as host_stop
++assert OUTPUT=="max_tokens" and Path(host_stop).resolve()==out/"gate_control.py"
++assert staged["/repo/phase1_4models/gate_control.py"]==Path(host_stop)
++print("STOP_HANDLER_VERIFIED",flush=True)
+ cmd("truncate", "-s", "12G", name + ".out")
+-cmd("mkfs.ext4", "-q", "-F", "-m0", "-d", str(out/"cal/raw"), name + ".out")
++cmd("mkfs.ext4", "-q", "-F", "-m0", "-d", str(out.parent/"gcd-redo/cal/raw"), name + ".out")
+ for p in list((d / "bin").rglob("*")) + list((d / "fs").rglob("*")):
+     assert not p.is_symlink()
+     os.chown(p, uid, uid)

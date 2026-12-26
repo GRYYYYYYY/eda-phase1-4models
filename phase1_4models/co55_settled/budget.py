@@ -1,0 +1,109 @@
+"""CO55 B exploration. Track one unresolved request, never reserve CNY.
+
+Historical closing balances are brought forward by the pinned runner. Only
+completed provider usage or observed meter deltas affect spending decisions.
+Post-response metering cannot enforce a provider-side hard stop mid-request.
+"""
+import hashlib
+import json
+
+from pair_budget import BYTES, KEYS, PAIR, SINGLE, SLOT, nominal, require
+
+MAX_OUT = 32768
+POLICY = "settled_usage_only"
+
+
+def unique(pairs):
+    obj = dict(pairs)
+    require(len(obj) == len(pairs), "duplicate_key")
+    return obj
+
+
+class Account:
+    def __init__(self, previous=0):
+        require(type(previous) is int and 0 <= previous <= PAIR, "prior_slot")
+        self.previous = previous
+        self.aggregate = self.total_delta = self.used = self.slot_used = 0
+        self.pending = None
+        self.stopped = False
+
+    @property
+    def inflight(self):
+        """Count, never a monetary amount. Used by the tool and output boundaries."""
+        return int(self.pending is not None)
+
+    def snapshot(self, delta, pair_delta):
+        require(type(delta) is int and type(pair_delta) is int
+                and delta >= self.aggregate and pair_delta >= self.total_delta
+                and pair_delta >= delta, "meter_reset")
+        self.aggregate, self.total_delta = delta, pair_delta
+
+    def totals(self):
+        return (max(self.slot_used, self.aggregate),
+                max(self.previous + max(self.used, self.aggregate), self.total_delta))
+
+    def offer(self, size, output):
+        require(not self.stopped and not self.inflight, "unresolved")
+        require(type(size) is int and size > 0, "invalid_size")
+        require(type(output) is int and 0 < output <= MAX_OUT, "output_cap")
+        slot, pair = self.totals()
+        row = dict(policy=POLICY, reserve_micro=0, slot_reserve_micro=0,
+                   prior_guard_micro=slot, prior_pair_guard_micro=pair,
+                   slot_book_before=self.slot_used, pair_book_before=self.previous + self.used,
+                   delta_micro=self.aggregate, pair_delta_micro=self.total_delta)
+        if size > BYTES:
+            return "input_cap", row
+        if slot >= SLOT:
+            return "slot_budget", row
+        if pair >= PAIR:
+            return "pair_budget", row
+        return None, row
+
+    def prepare(self, data, row, prior):
+        obj = json.loads(data, object_pairs_hook=unique)
+        requested = obj["max_tokens"]
+        sha = hashlib.sha256(data).hexdigest()
+        require(row["body_sha256"] == sha and row["max_output"] == requested, "client_body")
+        require(all(sha not in (r["client_sha256"], r["body_sha256"]) for r in prior),
+                "duplicate_or_damaged")
+        reason, fields = self.offer(len(data), requested)
+        row.update(fields, client_sha256=sha, requested_output=requested,
+                   client_bytes=len(data), input_bytes=len(data))
+        if reason:
+            self.stopped = True
+            raise ValueError(reason)
+        self.pending = (len(data), requested)
+        return data
+
+    def settle(self, usage, size, maximum):
+        require(not self.stopped and self.pending == (size, maximum), "no_pending")
+        try:
+            require(set(usage) == set(KEYS), "missing_usage")
+            low, high = nominal(usage)
+            require(sum(usage[k] for k in KEYS[:3]) <= size + 4096
+                    and usage["output_tokens"] <= maximum, "usage_bounds")
+            require(high <= SINGLE, "request_cap")
+        except Exception:
+            self.stopped = True
+            raise
+        self.used += high
+        self.slot_used += high
+        self.pending = None
+        slot, pair = self.totals()
+        return dict(estimate_low_micro=low, estimate_high_micro=high,
+                    booked_micro=high, slot_booked_micro=high,
+                    slot_reached=slot >= SLOT, pair_reached=pair >= PAIR,
+                    slot_overrun_micro=max(0, slot-SLOT), pair_overrun_micro=max(0, pair-PAIR))
+
+    def close(self):
+        self.stopped = True
+        slot, pair = self.totals()
+        # Unknown liability must never look like a closed zero-cost request.
+        remaining = None if self.pending else 0
+        return dict(policy=POLICY, pending_requests=self.inflight,
+                    guard_micro=max(self.aggregate, self.used), usage_guard_micro=self.used,
+                    inflight_micro=remaining, slot_usage_micro=self.slot_used,
+                    slot_inflight_micro=remaining, delta_micro=self.aggregate,
+                    pair_delta_micro=self.total_delta, slot_guard_micro=slot,
+                    pair_guard_micro=pair, slot_overrun_micro=max(0, slot-SLOT),
+                    pair_overrun_micro=max(0, pair-PAIR))

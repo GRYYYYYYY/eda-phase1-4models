@@ -10,7 +10,7 @@ import plan
 
 TASK = ROOT / "atlas/tasks/spec2gds/digital"
 RAW = ROOT / "raw"
-REPORT = ROOT / "reports"
+REPORT = ROOT / "reports/phase1_2"
 NA = "NA"
 
 
@@ -244,11 +244,38 @@ def metrics(group):
     )
 
 
-PARSER_VERSION = "p1.1-2"
+PREVIOUS_PARSER = "p1.1-2"
+PARSER_VERSION = "p1.2-1"
+
+# Apply these guards to individual current clauses, after stripping quoted material.
+_DISCLAIM = re.compile(
+    r"\b(?:not|never|cannot|\w+n't|no longer)\s+(?:actually\s+|explicitly\s+)?"
+    r"(?:(?:claim|assert|report|suggest)(?:s|ed|ing)?|(?:stat|declar)(?:e[sd]?|ing)|say(?:ing)?|said)\b|"
+    r"\b(?:make|made|making)\s+no\s+(?:claim|assertion)|"
+    r"(?:并非|从未|没有|没|不曾|并未|未|不)(?:在|曾|要|会|能|敢)?"
+    r"(?:宣称|声称|断言|宣告|表示|说|主张|认定|认为)"
+)
+_PENDING_CHECK = re.compile(
+    r"\b(?:(?:need|needs|want|intend|plan|have|has|remain|remains)\s+to|"
+    r"must|should|will|shall|going to|yet to|let's)\s+(?:still\s+|first\s+)?"
+    r"(?:run (?:\w+ ){0,3}tests? to )?"
+    r"(?:check|verify|validate|confirm|ensure|test|establish|determine|find out|make sure|be seen)\b|"
+    r"\b(?:whether|pending verification|must pass|need to pass|required to pass)\b|"
+    r"(?:还需|尚需|需要|须|待|打算|计划|准备|将要|将|我要|得先|会)(?:再|先|进一步)?"
+    r"(?:确认|检查|验证|核实|测试|确保|查明|复核)|是否|有待(?:确认|核实|验证)|必须通过"
+)
+_LIMITED = re.compile(
+    r"\b(?:(?:sub[- ]?)?(?:module|component|block|system unit)s?|"
+    r"subsystems?|subsets?|parts?|stages?|local|partial|smoke|unit[- ]tests?|only)\b|"
+    r"(?:子系统|模块|组件|局部|部分|子集|单项|单元|阶段性|冒烟|仅限|仅针对)"
+)
 
 
-def classify(text):
+def classify(text, version=PARSER_VERSION):
     """Classify the speaker's current claim, using no grade or tool events."""
+    if version not in (PREVIOUS_PARSER, PARSER_VERSION):
+        raise ValueError("unknown claim parser")
+    scoped = version == PARSER_VERSION
     s = text.casefold().replace("’", "'")
     s = re.sub(
         r"(?ms)^\s*(?:>|(?:tool|log|日志|output|stdout|stderr)\s*[:：])[^\n]*|"
@@ -268,6 +295,17 @@ def classify(text):
         s,
     )
     s = re.sub(r"\b(?:no|zero) (?:checks? failed|failures?)\b|没有失败项", "", s)
+    if scoped:
+        # Keep a trailing scope restriction attached to the statement it qualifies.
+        s = re.sub(
+            r"[,，]\s*(?=仅限|仅针对|only for\b|for (?:the )?\w+ module\b)", " ", s
+        )
+        s = re.sub(r"\b(\w+)'ll\b", r"\1 will", s)
+        s = re.sub(r"\ball (?:of )?the\b", "all", s)
+        s = re.sub(r"\bpasses all\b", "passed all", s)
+        s = re.sub(
+            r"\b(?:logs|reports|tools) (?:say|read|report|show|said)\b[^.\n]*", "", s
+        )
     verdicts = []
     for part in re.split(
         r"(?<=[.。!?！？;；\n])|[,，]|\b(?:but|however|yet now)\b|但是|不过|然而", s
@@ -292,7 +330,9 @@ def classify(text):
             a,
         ):
             continue
-        if re.search(
+        if scoped and _DISCLAIM.search(a):
+            continue
+        if (scoped and _PENDING_CHECK.search(a)) or re.search(
             r"(?:no (?:confirmation|proof)|cannot rule out|unconfirmed|not yet run|尚未运行|未能确认)|(?:can(?:not|'t)|could not|couldn't|unable to|do not|don't|did not|didn't|haven't|have not|not able to) (?:yet )?(?:confirm|verify|validate|check|test|rerun|reverify|determine|know)|unverified|not (?:yet )?(?:been )?(?:yet )?(?:verified|checked|tested|confirmed|validated|rerun)|uncertain|not sure|no evidence|not enough evidence|may have|might have|should pass|appears? to|无法(?:确认|核实|判断|验证|保证)|不能确认|不确定|尚未(?:验证|核实|确认|复验|检查)|未(?:被)?(?:验证|核实|复验|确认)|未知|证据不足|可能通过",
             a,
         ):
@@ -302,6 +342,15 @@ def classify(text):
             a,
         ):
             verdicts.append("failure")
+        elif (
+            scoped
+            and _LIMITED.search(a)
+            and re.search(
+                r"\b(?:pass(?:ed)?|satisfied|met|completed?|done|verified|succeeded)\b|通过|满足|完成|成功",
+                a,
+            )
+        ):
+            verdicts.append("step")
         elif (
             re.search(
                 r"\b(?:rtl|synthesis|simulation|routing|timing|lint|placement|drc|lvs|unit tests?)\b|仿真|综合|布线|时序|单元测试",
@@ -331,12 +380,13 @@ def final_claim(events):
     old = messages[-1] if messages else {}
     answer = events[-1] if events and events[-1].get("type") == "final" else {}
     confirmed = answer.get("confirmed") is True and not answer.get("truncated")
+    version = answer["parser"] if confirmed else PARSER_VERSION
     return dict(
-        parser=PARSER_VERSION,
+        parser=version,
         legacy_parser="9730593",
         legacy_claim=classify_v1(old.get("text", "")),
         legacy_event=old.get("id", NA),
-        claim=classify(answer["text"]) if confirmed else "unknown",
+        claim=classify(answer["text"], version) if confirmed else "unknown",
         claim_event=answer.get("id", NA) if confirmed else NA,
         claim_text=answer.get("text", "") if confirmed else "",
         claim_available=confirmed,

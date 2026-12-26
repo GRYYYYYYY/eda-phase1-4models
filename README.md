@@ -1,8 +1,16 @@
 # EDA Phase 1 · Four-model evaluation
 
-IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Docker calibration. **Offline controls passed. No live model results are available.**
+IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Docker calibration. **CO55 completed a live probe. No valid A/B pair is available yet.**
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
+
+## Phase 1.2 进度 · 2026-12-26 UTC
+
+**CO55 真实接入已验证，GCD 尚未完成交付。** 重做 A 在输出截断后中止，未取得评分。重做 B 缺少最终数据库和 GDS，OTQ 为 0。后续 B 单独探索中，一个临时版本完成了零布线违例的详细布线，但时序仍有负裕量。付费调用已停止，账单待核对。探索不改变原成绩。
+
+[实验进展与失败定位](docs/PHASE1_2.md) · [脱敏分段数据](docs/phase1_2/summary.json) · [预算控制](docs/CO55_SETTLED.md) · [断点恢复](docs/CO55_CHECKPOINTS.md) · [运行监控](docs/TOOL_SUPERVISION.md)
+
+在仓库根目录执行 `python3 -B check_phase12.py` 可离线核对排期、各段用量、估算费用及计分状态。下方各批次保留各自记录时的进度。
 
 ## Phase 1.1 进度 · 2026-12-24 UTC
 
@@ -44,13 +52,13 @@ python3 -B check_public.py
 | GPT-6.3 Astra | Codex CLI | `gpt-6.3-astra` |
 | GPT-6.1 Sol | Codex CLI | `gpt-6.1-sol` |
 
-[本轮四路预检](docs/phase1_1/routes.csv)均为 `BLOCKED_EVIDENCE`，未取得经复核的渠道证据。请求 ID 来自目录记录，真实项目权限、返回型号、提供方路由和用量仍待核实。模拟客户端测试不计入正式槽位。
+[Phase 1.1 四路预检](docs/phase1_1/routes.csv)当时均为 `BLOCKED_EVIDENCE`。Phase 1.2 已验证 CO55 的真实接入，其他三路未启动。模拟客户端测试不计入正式槽位。
 
 - 4 个设计 × 4 个系统 × 2 个条件 × 3 次重复，共 96 个槽位。A 使用上游题面，B 只在末尾追加两个换行和[固定检查清单](EDA_Phase1_4Models/prompts/B_appendix.txt)。
 - 每个系统的 12 对中，6 对先 A 后 B，6 对先 B 后 A。首批仅排 GCD 的第一次重复，共 8 个槽位。
-- 真实探针 0/4，首批 0/8，正式实验 0/96，完整配对 0/48。现阶段无法估计模型交付率、误报率或 A/B 差异，也没有模型排名。
+- 真实探针接入通过 1/4，首批已尝试 2/8 槽，完整有效 0/96 槽，有效配对 0/48。现阶段无法估计模型交付率、误报率或 A/B 差异，也没有模型排名。
 
-[固定清单](EDA_Phase1_4Models/phase1_96.csv) · [模型状态](published/models.csv) · [槽位状态](published/runs.csv) · [配对状态](published/paired.csv) · [分组统计](published/groups.csv)
+[固定清单](EDA_Phase1_4Models/phase1_96.csv) · [离线快照模型状态](published/models.csv) · [槽位状态](published/runs.csv) · [配对状态](published/paired.csv) · [分组统计](published/groups.csv)
 
 ## 代码与数据边界
 

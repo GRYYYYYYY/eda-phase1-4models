@@ -1,0 +1,351 @@
+--- a/checks.py
++++ b/checks.py
+@@ -5,5 +5,5 @@
+ import core, manage, receipts
+ from pair_budget import require,MILLION,ceil,KEYS
+-from budget_v2 import Account,MAX_OUT,hold_a
++from budget_v2 import Account,MAX_OUT
+ here=Path(__file__).resolve().parent
+ sys.path.append(str(here.parent/'owner'))
+@@ -17,5 +17,5 @@
+         require(f.is_file() and not f.is_symlink() and not f.stat().st_mode&0o077 and f.stat().st_uid==os.getuid(),'owner_record')
+     grant=core.load(grant_file)
+-    require(grant['experiment']=='gcd-B-prefix' and grant['automatic_paid_retries'] is False and grant['model']==channel.MODEL,'grant_scope')
++    require(grant['experiment']=='gcd-B-settled' and grant['automatic_paid_retries'] is False and grant['model']==channel.MODEL,'grant_scope')
+     require(grant['consent_sha256']==receipts.pin(here/'consent.json'),'consent')
+     require(grant['scope_sha256']==receipts.pin(decision),'scope_changed')
+@@ -23,5 +23,5 @@
+     require(grant['offline_pin']==receipts.pin(here/'checked.json'),'review_changed')
+     scope=core.load(decision)
+-    require(scope['slots']==[core.SLOTS[1]['run_id']] and scope['official'] is False and scope['previous_pair_micro']==43072107 and scope['previous_slot_micro']==30789512 and scope['previous_padded_micro']==33182100 and scope['paid_retries'] is False and scope['concurrency']==1 and scope['route']=='CO55','scope')
++    require(scope['policy']=='settled_usage_only' and scope['reserve_micro']==0 and scope['slots']==[core.SLOTS[1]['run_id']] and scope['official'] is False and scope['previous_pair_micro']==56869606 and scope['previous_slot_micro']==42314087 and scope['previous_padded_micro']==46979599 and scope['paid_retries'] is False and scope['concurrency']==1 and scope['route']=='CO55','scope')
+     hold=receipts.PRIVATE/'credential-hold.json'
+     require(not hold.exists() or core.load(hold).get('hold') is False,'hold')
+@@ -29,5 +29,5 @@
+ def file_pins():
+     files=[core.ROOT/f for f in ('pair_budget.py','live.py','manage.py','core.py','client_boot.py','platform_check.py','adapters.py','relay.py','receipts.py','provenance.py','owner_probe.py','mock_cli.py','cpu_docker/guest/bridge_test.py','gcd_guard.py','report.py','recount.py')]
+-    files+=[here/f for f in ('guest.py','wire.py','start_vm.py','pair_broker.py','checks.py','forward.py','guest-original.sh','budget_v2.py','review_budget.py','fixture_v2.py','work_control.py','meter_prefix.py','independent.py')]
++    files+=[here/f for f in ('guest.py','wire.py','start_vm.py','pair_broker.py','checks.py','forward.py','guest-original.sh','budget_v2.py','review_budget.py','fixture_v2.py','work_control.py','independent.py')]
+     files+=[here.parent/'owner'/f for f in ('broker.py','channel.py')]+[decision]
+     files+=list((here/'overlay').glob('*'))+[here/name for name in ['gate_control.py','rates.json','calibration.json','docker-delta.json','restore.py','review.py','audit.py','dry_review.py','test_offline.py','archive_boot.py','fresh.py']]
+@@ -65,10 +65,10 @@
+         require(balance['inflight_micro']==0 and balance['final_meter_observed'],'unresolved')
+     require(core.load(redo/'B/budget.json')['guard_micro']==18726593,'B_history')
+-    parent=here.parent/'gcd-B-explore'
++    parent=here.parent/'gcd-B-prefix'
+     require(receipts.pin(parent/'FINAL_SHA256SUMS')==scope['parent_manifest'],'B_exploration_history')
+     prior=core.load(parent/'B/budget.json')
+-    require(max(prior['slot_usage_micro'],prior['delta_micro'])==30789512 and prior['guard_micro']==33182100 and prior['inflight_micro']==prior['slot_inflight_micro']==0 and prior['final_meter_observed'],'prior_unresolved')
+-    require(core.load(parent/'independent.json')['verified'] and core.load(parent/'B/review.json')['gateway_posts']==10,'prior_audit')
+-    require(core.load(here/'overlay/source.json')['progress']['cumulative_posts']==38,'prior_chain')
++    require(max(prior['slot_usage_micro'],prior['delta_micro'])==42314087 and prior['guard_micro']==46979599 and prior['inflight_micro']==prior['slot_inflight_micro']==0 and prior['final_meter_observed'],'prior_unresolved')
++    require(core.load(parent/'independent.json')['verified'] and core.load(parent/'B/review.json')['gateway_posts']==16,'prior_audit')
++    require(core.load(here/'overlay/source.json')['boundary']==core.load(parent/'B/boundary-25.json') and scope['previous_posts']==54,'prior_chain')
+ 
+ def fetch_meter():
+@@ -102,7 +102,7 @@
+         self.first=self.start
+         self.account=Account(9890007)
+-        self.account.used=33182100
+-        self.account.slot_used=30789512
+-        save(results/'carry.json',dict(slot_micro=30789512,padded_micro=33182100,pair_micro=43072107))
++        self.account.used=46979599
++        self.account.slot_used=42314087
++        save(results/'carry.json',dict(slot_micro=42314087,historical_guard_micro=46979599,pair_micro=56869606))
+         self.observe(self.start)
+     def observe(self,now):
+@@ -112,5 +112,5 @@
+         change=now['micro']-self.start['micro']
+         require(change>=0,'meter_regression')
+-        self.account.snapshot(30789512+change,43072107+change)
++        self.account.snapshot(42314087+change,56869606+change)
+     def finish(self):
+         verified=False
+@@ -139,5 +139,5 @@
+     require([x['role'] for x in messages]==['user']+['assistant','user']*len(prior),'turns')
+     content=messages[0]['content']
+-    prompt=core.prompt(slot).decode()+'\n\nWorkspace status: This is a continuation of your interrupted attempt. Your own working files have been restored under /app. Inspect them and continue from the existing work. The recovered files include src/gcd.v, tb/tb_gcd.v, constraint.sdc, flow/, out/gcd_synth.v, out/gcd_synth.json, out/synth.log and model/cyc.py. The previous session already surveyed the environment. Persist work in /app as you proceed.'
++    prompt=core.prompt(slot).decode()+'\n\nWorkspace status: This is a continuation of your interrupted attempt. Your own working files have been restored under /app. Inspect them and continue from the existing work. The recovered files include src/gcd.v, tb/tb_gcd.v, constraint.sdc, flow/, out/gcd_synth.v, out/gcd_synth.json, out/synth.log out/flow1.log and model/cyc.py. The previous session already surveyed the environment. Persist work in /app as you proceed.'
+     require(content==prompt if isinstance(content,str) else len(content)==1 and content[0]['type']=='text' and content[0]['text']==prompt,'prompt')
+     returns=[]
+--- a/dry_review.py
++++ b/dry_review.py
+@@ -17,5 +17,5 @@
+ assert all(r['model']==channel.MODEL and r['exact_prompt'] and r['effort']=='high' for r in trace)
+ assert core.load(p/'restored.json')['workpoint']==core.load(here/'scope.json')['workpoint']
+-assert len(core.load(p/'restored.json')['restored'])==10
++assert len(core.load(p/'restored.json')['restored'])==11
+ assert core.load(vm/'boundary-1.json')['point']
+ assert core.load(vm/'binding.json')['start']['official'] is False
+--- a/forward.py
++++ b/forward.py
+@@ -20,5 +20,5 @@
+         try: os.fsync(fd)
+         finally: os.close(fd)
+-        print("RESERVE",n,row['reserve_micro']/1e6,"prior guard",row['prior_guard_micro']/1e6,flush=True)
++        print("PENDING_REQUEST",n,"prior guard",row['prior_guard_micro']/1e6,flush=True)
+         co.request('POST',channel.PATH+('?beta=true' if req["query"] else ''),body=data,headers={**hdr,**auth})
+         response=co.getresponse()
+--- a/gate_control.py
++++ b/gate_control.py
+@@ -19,5 +19,7 @@
+             and not row.get("stream_error") and row.get("message_sha256")
+             and type(inflight) is int and inflight==0
+-            and 0<row["booked_micro"]<=row["reserve_micro"]
++            and 0<row["booked_micro"]==row["estimate_high_micro"]==row["slot_booked_micro"]
++            and row["policy"]=="settled_usage_only"
++            and row["reserve_micro"]==row["slot_reserve_micro"]==0
+             and 0<row["usage"]["output_tokens"]<=row["max_output"]):
+         raise ValueError("unsettled output limit")
+--- a/independent.py
++++ b/independent.py
+@@ -62,8 +62,8 @@
+     assert read(h/'owner-explore.json')['new_cny']==0
+     limit=100000000
+-    ancestor=read(h.parent/'gcd-B-explore/B/budget.json')
+-    assert ancestor['guard_micro']==33182100 and ancestor['inflight_micro']==0
++    ancestor=read(h.parent/'gcd-B-prefix/B/budget.json')
++    assert ancestor['guard_micro']==46979599 and ancestor['inflight_micro']==0
+     slot_book=max(ancestor['slot_usage_micro'],ancestor['delta_micro'])
+-    assert slot_book==30789512
++    assert slot_book==42314087
+     previous=None
+     in_tokens=out_tokens=attempted=peak=0
+@@ -71,18 +71,17 @@
+     estimates=[D(0),D(0)]
+     msgs,bodies=set(),set()
+-    def input_limit(r,prev,emitted):
+-        length=r['input_bytes']
+-        if r['anchor_seq'] is None:
+-            amount=length
+-        else:
+-            assert prev and r['anchor_seq']==prev['seq'] and r['prefix_sha256']==prev['context_sha256']
+-            assert prev['observed']=='anthropic/claude-opus-5.5' and prev['stream_complete']
+-            last=prev['usage']
+-            anchor=sum(last[k] for k in ('input_tokens','cache_read_input_tokens','cache_creation_input_tokens'))
+-            extra=emitted-last['output_tokens']
+-            assert r['anchor_input']==anchor and r['history_output']==extra and r['suffix_bytes']>=256
+-            amount=min(length,anchor+extra+r['suffix_bytes'])
+-        assert r['input_limit']==amount+4096
+-        return amount+4096
++    def check_admission(row):
++        assert row['policy']=='settled_usage_only'
++        assert row['client_bytes']==row['input_bytes']>0
++        assert row['client_sha256']==row['body_sha256']
++        assert row['max_output']==row['requested_output'] and 0<row['max_output']<=32768
++        assert row['slot_reserve_micro']==row['reserve_micro']==0
++        slot=max(slot_book,row['delta_micro'])
++        pair=max(carry+max(book,row['delta_micro']),row['pair_delta_micro'])
++        assert slot==row['prior_guard_micro'] and pair==row['prior_pair_guard_micro']
++        if row['input_bytes']>600000:return 'input_cap'
++        if slot>=48000000:return 'slot_budget'
++        if pair>=limit:return 'pair_budget'
++        return None
+     for idx in range(1,n+1):
+         before=read(p/f'post-{idx}.json')
+@@ -102,22 +101,11 @@
+             cost=D(28*a+write*b+140*d)+D('1.4')*c
+             estimates[ix]+=cost/1_000_000
+-        reserve=D(56*(row['input_bytes']+4096)+140*row['max_output'])*D('1.2')+10000
+-        held=int(reserve.to_integral_value(rounding='ROUND_CEILING'))
+-        cap=input_limit(row,previous,out_tokens-d)
+-        assert a+b+c<=cap
+-        raw=56*cap+140*row['max_output']+10000
+-        prior=max(row['delta_micro'],slot_book)
+-        assert row['prior_guard_micro']==prior and row['reserve_micro']==held<=42_000_000
+-        assert 0<row['max_output']<=row['requested_output']<=32768
+-        assert (row['max_output']==row['requested_output'])==(row['client_sha256']==row['body_sha256'])
+-        assert prior+raw<=48_000_000 and raw==row['slot_reserve_micro']
+-        combined=max(carry+max(row['delta_micro'],book),row['pair_delta_micro'])+held
+-        assert combined<=limit and combined==row['prior_pair_guard_micro']+held
+-        peak=max(peak,combined)
++        assert check_admission(row) is None
++        assert 0<a+b+c<=row['input_bytes']+4096 and 0<d<=row['max_output']
+         unit=int(cost.to_integral_value(rounding='ROUND_CEILING'))
+-        assert row['slot_booked_micro']==unit+10000<=raw
+-        assert row['booked_micro']==(unit*6+4)//5+10000<=held
+-        slot_book+=unit+10000
+-        book+=row['booked_micro']
++        assert row['slot_booked_micro']==row['booked_micro']==unit<=42000000
++        slot_book+=unit
++        book+=unit
++        peak=max(peak,carry+book,row['prior_pair_guard_micro'])
+         previous=row
+     assert len(msgs)==len(bodies)==n
+@@ -132,12 +120,5 @@
+             denied=read(p/f'response-{seq}.json')
+             assert 'sent_at' not in denied and denied['closed_reason']==code
+-            if code!='input_cap':
+-                raw=56*(denied['input_bytes']+4096)+140*denied['max_output']
+-                proposed=(raw*6+4)//5+10000
+-                assert denied['max_output']<=8192
+-                assert (max(slot_book,denied['delta_micro'])+56*input_limit(denied,previous,out_tokens)+140*denied['max_output']+10000>48_000_000
+-                        or max(carry+max(book,denied['delta_micro']),denied['pair_delta_micro'])+proposed>limit
+-                        or proposed>42_000_000)
+-            else:assert denied['input_bytes']>600000
++            assert check_admission(denied)==code
+         assert not (p/f'post-{n+1}.json').exists()
+         marker=read(source/'relay-stop.json')
+@@ -170,5 +151,5 @@
+     assert len(ids)==len(bodies)==b['posts']
+     source=read(h/'overlay/source.json')
+-    old=h.parent/'gcd-B-explore/attempts'/source['identity']['attempt']
++    old=h.parent/'gcd-B-prefix/attempts'/source['identity']['attempt']
+     p,=(h/'attempts').glob('*-B-*')
+     assert old.name!=p.name and read(p/'restored.json')['restored']==source['members']
+@@ -176,4 +157,6 @@
+     prior_bodies={read(f)['body_sha256'] for f in (h.parent/'gcd-redo/attempts').glob('*-B-*/post-*.json')}
+     assert len(prior_bodies)==28 and not bodies.intersection(prior_bodies)
++    extra={read(f)['body_sha256'] for f in (h.parent/'gcd-B-explore/attempts').glob('*-B-*/post-*.json')}
++    assert len(extra)==10 and not bodies.intersection(extra)
+     assert len(list((h/'B').glob('boundary-*.json')))==b['finished']
+     assert read(p/'start.json')['notice_sha256']==sha(read(h/'scope.json')['notice'].encode())
+--- a/overlay/live.py
++++ b/overlay/live.py
+@@ -273,5 +273,5 @@
+         async def execute(command):
+             nonlocal tool_count
+-            remaining = int(55119 - (time.monotonic() - start))
++            remaining = int(51671 - (time.monotonic() - start))
+             if remaining <= 0:
+                 raise asyncio.TimeoutError()
+@@ -298,8 +298,8 @@
+             )
+ 
+-        async with asyncio.timeout(55119):
++        async with asyncio.timeout(51671):
+             await session(
+             self.slot["route"],
+-            prompt(self.slot)+b'\n\nWorkspace status: This is a continuation of your interrupted attempt. Your own working files have been restored under /app. Inspect them and continue from the existing work. The recovered files include src/gcd.v, tb/tb_gcd.v, constraint.sdc, flow/, out/gcd_synth.v, out/gcd_synth.json, out/synth.log and model/cyc.py. The previous session already surveyed the environment. Persist work in /app as you proceed.',
++            prompt(self.slot)+b'\n\nWorkspace status: This is a continuation of your interrupted attempt. Your own working files have been restored under /app. Inspect them and continue from the existing work. The recovered files include src/gcd.v, tb/tb_gcd.v, constraint.sdc, flow/, out/gcd_synth.v, out/gcd_synth.json, out/synth.log out/flow1.log and model/cyc.py. The previous session already surveyed the environment. Persist work in /app as you proceed.',
+             execute,
+             self.out,
+--- a/overlay/work_seed.py
++++ b/overlay/work_seed.py
+@@ -16,6 +16,8 @@
+     raw=(root/'source.point').read_bytes()
+     progress,files=unpack(raw,ident,src['point_sha256'])
+-    if (progress['cumulative_tools']!=39 or progress['cumulative_posts']!=38 or progress['inflight_micro']
+-        or len(files)!=10 or {k:digest(v) for k,v in files.items()}!=src['members']):
++    if (progress!=src['progress'] or progress['completed_tools']!=25
++        or src['boundary']['completed_requests']!=16 or src['boundary']['in_flight']
++        or src['boundary']['point']!=src['point_sha256']
++        or len(files)!=11 or {k:digest(v) for k,v in files.items()}!=src['members']):
+         raise ValueError('unverified B')
+     iso=json.loads((out/'trial/isolation.json').read_bytes())
+--- a/pair_broker.py
++++ b/pair_broker.py
+@@ -44,8 +44,8 @@
+     assert slot['route']=='CO55' and core.plan.sha(core.prompt(slot))==slot['user_prompt_sha256']
+     name=slot['run_id']+'-'+secrets.token_hex(6)
+-    start=dict(attempt=name,stage='B_workspace_exploration',official=False,notice_sha256=core.plan.sha(b'\n\nWorkspace status: This is a continuation of your interrupted attempt. Your own working files have been restored under /app. Inspect them and continue from the existing work. The recovered files include src/gcd.v, tb/tb_gcd.v, constraint.sdc, flow/, out/gcd_synth.v, out/gcd_synth.json, out/synth.log and model/cyc.py. The previous session already surveyed the environment. Persist work in /app as you proceed.'),run_id=slot['run_id'],route='CO55',
++    start=dict(attempt=name,stage='B_workspace_exploration',official=False,notice_sha256=core.plan.sha(b'\n\nWorkspace status: This is a continuation of your interrupted attempt. Your own working files have been restored under /app. Inspect them and continue from the existing work. The recovered files include src/gcd.v, tb/tb_gcd.v, constraint.sdc, flow/, out/gcd_synth.v, out/gcd_synth.json, out/synth.log out/flow1.log and model/cyc.py. The previous session already surveyed the environment. Persist work in /app as you proceed.'),run_id=slot['run_id'],route='CO55',
+         canonical_model=slot['canonical_model'],requested=manage.IDS['CO55'],effort='high',commit=core.plan.PIN,
+         channel='ssy',input_sha256=slot['user_prompt_sha256'],start=time.time())
+-    limits=dict(meter='local_reservation_and_ssy_usage',unit='CNY',pilot=48,total=100,
++    limits=dict(meter='settled_usage_only',unit='CNY',pilot=48,total=100,
+         target=h['target'],network=h['network'],netns=h['netns'],policy=h['policy'],authority='project_owner_direct',
+         owner_pair_sha256=receipts.pin(decision),independent_review=False,allow_retry=False,fixture=mode=='test')
+@@ -71,5 +71,5 @@
+         from fixture_v2 import Fixture
+         fixture=Fixture(results)
+-        mock_cli.PROMPT=core.prompt(slot)+b'\n\nWorkspace status: This is a continuation of your interrupted attempt. Your own working files have been restored under /app. Inspect them and continue from the existing work. The recovered files include src/gcd.v, tb/tb_gcd.v, constraint.sdc, flow/, out/gcd_synth.v, out/gcd_synth.json, out/synth.log and model/cyc.py. The previous session already surveyed the environment. Persist work in /app as you proceed.'
++        mock_cli.PROMPT=core.prompt(slot)+b'\n\nWorkspace status: This is a continuation of your interrupted attempt. Your own working files have been restored under /app. Inspect them and continue from the existing work. The recovered files include src/gcd.v, tb/tb_gcd.v, constraint.sdc, flow/, out/gcd_synth.v, out/gcd_synth.json, out/synth.log out/flow1.log and model/cyc.py. The previous session already surveyed the environment. Persist work in /app as you proceed.'
+         srv=http.server.HTTPServer(('127.0.0.1',0),mock_cli.Fake)
+         srv.trace=[]
+--- a/review.py
++++ b/review.py
+@@ -37,6 +37,6 @@
+     issued=high=low=held=slot_total=slot_held=0
+     first=9890007
+-    issued=33182100
+-    slot_total=30789512
++    issued=46979599
++    slot_total=42314087
+     maximum=start=end=ntools=0
+     provider=set()
+@@ -83,6 +83,6 @@
+         low+=lower
+         high+=upper
+-        charged=(upper*12+9)//10+10000
+-        assert charged==b['booked_micro']<=held
++        charged=upper
++        assert charged==b['booked_micro'] and held==slot_held==0
+         slot_charge,pair_charge=review_budget.charges(b)
+         assert pair_charge==charged
+@@ -92,4 +92,8 @@
+         held=0
+     meter=core.load(vm/'budget.json')
++    assert meter['pending_requests']==int(not ok)
++    if not ok:
++        assert meter['inflight_micro'] is None and meter['slot_inflight_micro'] is None
++        raise ValueError('unresolved_provider_request')
+     assert meter['slot_usage_micro']==slot_total and meter['slot_inflight_micro']==slot_held
+     assert meter['usage_guard_micro']==issued and meter['inflight_micro']==held
+@@ -123,5 +127,6 @@
+                 total_input=sum(usage[k] for k in usage_names[:3]),**usage,
+                 estimate_cny=[low/1e6,high/1e6],estimate_complete=ok,actual_cny='NA',
+-                guard_cny=meter['guard_micro']/1e6,inflight_cny=held/1e6,max_reserve_cny=maximum/1e6,
++                guard_cny=meter['slot_guard_micro']/1e6,pair_guard_cny=meter['pair_guard_micro']/1e6,
++                slot_overrun_cny=meter['slot_overrun_micro']/1e6,pair_overrun_cny=meter['pair_overrun_micro']/1e6,inflight_cny=held/1e6,max_reserve_cny=maximum/1e6,
+                 billing=receipts.state(p),end_reason=ended,gate_closed=stopped,declined=declined,
+                 output_limited=stopped=='max_tokens',
+--- a/test_offline.py
++++ b/test_offline.py
+@@ -69,5 +69,5 @@
+                 patch.object(channel,"auth") as auth, patch.object(checks,"snapshot",return_value=None):
+             meter=SimpleNamespace(account=Account(),observe=lambda x:None)
+-            meter.account.snapshot(47_999_999,47_999_999)
++            meter.account.snapshot(48_000_000,48_000_000)
+             dst=Path(tmp)
+             with self.assertRaisesRegex(ValueError,"slot_budget"):
+@@ -76,8 +76,8 @@
+             connect.assert_not_called()
+             self.assertFalse((dst/"post-1.json").exists())
+-            self.assertEqual(core.load(dst/"response-1.json")["max_output"],8192)
++            self.assertEqual(core.load(dst/"response-1.json")["max_output"],32768)
+             self.assertEqual(meter.account.inflight,0)
+ 
+-    def test_adjust_once_then_output_stop(self):
++    def test_no_reservation_or_trimming_then_output_stop(self):
+         from gate_control import completed, receive, read_stop
+         from review_budget import verify, charges
+@@ -92,7 +92,7 @@
+             account=Account()
+             account.previous=9890007
+-            account.used=33182100
+-            account.slot_used=30789512
+-            account.snapshot(30789512,43072107)
++            account.used=46979599
++            account.slot_used=42314087
++            account.snapshot(42314087,56869606)
+             meter=SimpleNamespace(account=account,observe=lambda x:None)
+             conn=connect.return_value
+@@ -102,5 +102,5 @@
+             resp.headers=Message()
+             resp.headers["Content-Type"]="text/event-stream"
+-            msg=dict(type="message_start",message=dict(model=channel.MODEL,id="mock-output",usage=dict(zip(KEYS,(200,0,3,16384)))))
++            msg=dict(type="message_start",message=dict(model=channel.MODEL,id="mock-output",usage=dict(zip(KEYS,(200,0,3,32768)))))
+             resp.read.return_value=('data: '+json.dumps(msg)+'\ndata: {"type":"message_delta","delta":{"stop_reason":"max_tokens"}}\ndata: {"type":"message_stop"}\n').encode()
+             prior=[]
+@@ -108,9 +108,9 @@
+             self.assertEqual(conn.request.call_count,1)
+             wire=conn.request.call_args.kwargs["body"]
+-            self.assertEqual(json.loads(wire),dict(original,max_tokens=16384))
++            self.assertEqual(wire,data)
+             record=prior[0]
+             self.assertEqual(hashlib.sha256(wire).hexdigest(),record["body_sha256"])
+             self.assertEqual(record["client_sha256"],req["sha"])
+-            verify(record,30789512,33182100,9890007)
++            verify(record,42314087,46979599,9890007)
+             charges(record)
+             self.assertEqual(account.inflight,0)
+@@ -143,6 +143,6 @@
+                 manifest=review_budget.sha(vm/"raw/manifest.json")))
+             self.assertEqual(account.previous,9890007)
+-            self.assertLessEqual(record['prior_guard_micro']+record['slot_reserve_micro'],48000000)
+-            self.assertEqual(record['prior_pair_guard_micro'],43072107)
++            self.assertEqual((record['reserve_micro'],record['slot_reserve_micro']),(0,0))
++            self.assertEqual(record['prior_pair_guard_micro'],56869606)
+             with self.assertRaises(AssertionError):
+                 charges(dict(record,slot_booked_micro=1))

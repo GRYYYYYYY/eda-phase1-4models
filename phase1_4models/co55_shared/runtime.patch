@@ -1,0 +1,121 @@
+--- a/checks.py
++++ b/checks.py
+@@ -17,11 +17,11 @@
+         require(f.is_file() and not f.is_symlink() and not f.stat().st_mode&0o077 and f.stat().st_uid==os.getuid(),'owner_record')
+     grant=core.load(grant_file)
+-    require(grant['experiment']=='gcd-B-settled' and grant['automatic_paid_retries'] is False and grant['model']==channel.MODEL,'grant_scope')
++    require(grant['experiment']=='gcd-B-shared' and grant['automatic_paid_retries'] is False and grant['model']==channel.MODEL,'grant_scope')
+     require(grant['consent_sha256']==receipts.pin(here/'consent.json'),'consent')
+     require(grant['scope_sha256']==receipts.pin(decision),'scope_changed')
+-    require(grant['approved'] is True and grant['authority']=='project_owner_direct' and grant['new_cny']==0 and grant['old_pair_cny']==100 and grant['old_slot_cny']==48 and grant['independent_review'] is False,'approval')
++    require(grant['approved'] is True and grant['authority']=='project_owner_direct' and grant['pair_cny']==300 and grant['old_pair_cny']==100 and grant['slot_cny'] is None and grant['concurrency']==1 and grant['independent_review'] is False,'approval')
+     require(grant['offline_pin']==receipts.pin(here/'checked.json'),'review_changed')
+     scope=core.load(decision)
+-    require(scope['policy']=='settled_usage_only' and scope['reserve_micro']==0 and scope['slots']==[core.SLOTS[1]['run_id']] and scope['official'] is False and scope['previous_pair_micro']==56869606 and scope['previous_slot_micro']==42314087 and scope['previous_padded_micro']==46979599 and scope['paid_retries'] is False and scope['concurrency']==1 and scope['route']=='CO55','scope')
++    require(scope['pair_cny']==300 and scope['slot_cny'] is None and scope['policy']=='settled_usage_only' and scope['reserve_micro']==0 and scope['slots']==[core.SLOTS[1]['run_id']] and scope['official'] is False and scope['previous_pair_micro']==56869606 and scope['previous_slot_micro']==42314087 and scope['previous_padded_micro']==46979599 and scope['paid_retries'] is False and scope['concurrency']==1 and scope['route']=='CO55','scope')
+     hold=receipts.PRIVATE/'credential-hold.json'
+     require(not hold.exists() or core.load(hold).get('hold') is False,'hold')
+@@ -31,5 +31,5 @@
+     files+=[here/f for f in ('guest.py','wire.py','start_vm.py','pair_broker.py','checks.py','forward.py','guest-original.sh','budget_v2.py','review_budget.py','fixture_v2.py','work_control.py','independent.py')]
+     files+=[here.parent/'owner'/f for f in ('broker.py','channel.py')]+[decision]
+-    files+=list((here/'overlay').glob('*'))+[here/name for name in ['gate_control.py','rates.json','calibration.json','docker-delta.json','restore.py','review.py','audit.py','dry_review.py','test_offline.py','archive_boot.py','fresh.py']]
++    files+=list((here/'overlay').glob('*'))+[here/name for name in ['gate_control.py','rates.json','calibration.json','docker-delta.json','restore.py','test_shared.py','review.py','audit.py','dry_review.py','test_offline.py','archive_boot.py','fresh.py']]
+     files+=[here.parent/'gcd-redo/cal/RAW_SHA256SUMS']
+     return {str(f.relative_to(core.ROOT)):receipts.pin(f) for f in files}
+@@ -59,4 +59,5 @@
+         require(receipts.pin(redo/rel)==sha,'previous_artifact')
+     require(receipts.pin(here/'overlay/source.point')==scope['workpoint'],'workpoint')
++    require(not (here.parent/'gcd-B-settled'/'B').exists() and not any((here.parent/'gcd-B-settled'/'attempts').iterdir()),'unexpected_parent')
+     require(not any((here/'attempts').iterdir()),'one_exploration_only')
+     require(not any((here.parent/'gcd-v2-live/attempts').iterdir()),'unexpected_spend')
+--- a/review.py
++++ b/review.py
+@@ -99,4 +99,6 @@
+     assert meter['usage_guard_micro']==issued and meter['inflight_micro']==held
+     assert meter['guard_micro']==max(issued,meter['delta_micro'])+held
++    assert meter['pair_guard_micro']==max(first+meter['guard_micro'],meter['pair_delta_micro'])
++    assert meter['pending_requests']==0 and meter['pair_guard_micro']<=300000000
+     stopped=core.load(vm/'stopped.json')['code'] if (vm/'stopped.json').exists() else None
+     declined=None
+@@ -128,5 +130,5 @@
+                 estimate_cny=[low/1e6,high/1e6],estimate_complete=ok,actual_cny='NA',
+                 guard_cny=meter['slot_guard_micro']/1e6,pair_guard_cny=meter['pair_guard_micro']/1e6,
+-                slot_overrun_cny=meter['slot_overrun_micro']/1e6,pair_overrun_cny=meter['pair_overrun_micro']/1e6,inflight_cny=held/1e6,max_reserve_cny=maximum/1e6,
++                independent_slot_cap=False,pair_overrun_cny=meter['pair_overrun_micro']/1e6,inflight_cny=held/1e6,max_reserve_cny=maximum/1e6,
+                 billing=receipts.state(p),end_reason=ended,gate_closed=stopped,declined=declined,
+                 output_limited=stopped=='max_tokens',
+--- a/independent.py
++++ b/independent.py
+@@ -60,6 +60,8 @@
+     carry=read(prior/'B/member-start.json')['micro']-read(prior/'A/member-start.json')['micro']+before['delta_micro']-before['guard_micro']
+     assert carry==9890007 and before['guard_micro']==18726593
+-    assert read(h/'owner-explore.json')['new_cny']==0
+-    limit=100000000
++    grant=read(h/'owner-explore.json')
++    assert grant['pair_cny']==300 and grant['slot_cny'] is None
++    assert read(p/'limits.json')['total']==300 and read(p/'limits.json')['independent_slot_cap'] is False
++    limit=300000000
+     ancestor=read(h.parent/'gcd-B-prefix/B/budget.json')
+     assert ancestor['guard_micro']==46979599 and ancestor['inflight_micro']==0
+@@ -81,6 +83,8 @@
+         assert slot==row['prior_guard_micro'] and pair==row['prior_pair_guard_micro']
+         if row['input_bytes']>600000:return 'input_cap'
+-        if slot>=48000000:return 'slot_budget'
+-        if pair>=limit:return 'pair_budget'
++        maximum=(4096+row['input_bytes'])*56+row['max_output']*140
++        assert maximum==row['charge_ceiling_micro']
++        if maximum>42000000:return 'request_cap'
++        if maximum+pair>limit:return 'pair_budget'
+         return None
+     for idx in range(1,n+1):
+@@ -104,5 +108,6 @@
+         assert 0<a+b+c<=row['input_bytes']+4096 and 0<d<=row['max_output']
+         unit=int(cost.to_integral_value(rounding='ROUND_CEILING'))
+-        assert row['slot_booked_micro']==row['booked_micro']==unit<=42000000
++        assert row['slot_booked_micro']==row['booked_micro']==unit<=row['charge_ceiling_micro']
++        assert row['prior_pair_guard_micro']+unit<=limit
+         slot_book+=unit
+         book+=unit
+@@ -132,4 +137,7 @@
+     assert read(vm/'budget.json')['usage_guard_micro']==book
+     assert read(vm/'budget.json')['inflight_micro']==0
++    meter=read(vm/'budget.json')
++    assert meter['pending_requests']==0
++    assert max(meter['pair_delta_micro'],carry+max(book,meter['delta_micro']))==meter['pair_guard_micro']<=limit
+     independent=dict(condition=label,official=standard,exception=exc,artifact=reason,artifact_status=status,odb=odb,claim=claimed,relay_stops=len(stops),local_stop=stop and stop["code"],refused=local-n,
+         local=local,posts=n,provider_tools=attempted,started=sum(e['event']=='start' for e in detail),finished=len(ops),
+--- a/pair_broker.py
++++ b/pair_broker.py
+@@ -47,5 +47,5 @@
+         canonical_model=slot['canonical_model'],requested=manage.IDS['CO55'],effort='high',commit=core.plan.PIN,
+         channel='ssy',input_sha256=slot['user_prompt_sha256'],start=time.time())
+-    limits=dict(meter='settled_usage_only',unit='CNY',pilot=48,total=100,
++    limits=dict(meter='settled_usage_only',unit='CNY',pilot=300,total=300,independent_slot_cap=False,
+         target=h['target'],network=h['network'],netns=h['netns'],policy=h['policy'],authority='project_owner_direct',
+         owner_pair_sha256=receipts.pin(decision),independent_review=False,allow_retry=False,fixture=mode=='test')
+--- a/test_offline.py
++++ b/test_offline.py
+@@ -10,5 +10,5 @@
+ 
+ def fixture(i):
+-    req=core.load(here/f'dry1/test-{i}.json')
++    req=core.load(here.parent/f'gcd-B-settled/dry1/test-{i}.json')
+     data=base64.b64decode(req['body'])
+     req['sha']=hashlib.sha256(data).hexdigest()
+@@ -29,5 +29,5 @@
+     def test_tool_link(self):
+         req,data=fixture(2)
+-        r=core.load(here/'dry1/result-1.json')
++        r=core.load(here.parent/'gcd-B-settled/dry1/result-1.json')
+         r['body_sha256']=self.req['sha']
+         h,row=request(req,[r],self.slot,data)
+@@ -69,7 +69,7 @@
+                 patch.object(channel,"auth") as auth, patch.object(checks,"snapshot",return_value=None):
+             meter=SimpleNamespace(account=Account(),observe=lambda x:None)
+-            meter.account.snapshot(48_000_000,48_000_000)
++            meter.account.snapshot(48_000_000,300_000_000)
+             dst=Path(tmp)
+-            with self.assertRaisesRegex(ValueError,"slot_budget"):
++            with self.assertRaisesRegex(ValueError,"pair_budget"):
+                 forward.forward(self.req,self.data,[],self.slot,meter,dst)
+             auth.assert_not_called()
