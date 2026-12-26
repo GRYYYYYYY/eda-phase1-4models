@@ -155,6 +155,8 @@ def result(folder, samples=None):
     proc = [
         json.loads(l) for l in (folder / "native2/series/processes.jsonl").read_text().splitlines()
     ]
+    same_name = []
+    transitions = []
     for p in proc:
         assert set(p) == {
             "run",
@@ -166,7 +168,7 @@ def result(folder, samples=None):
             "arch",
             "runtime",
         }
-        assert p["process"] == p["exe"] and p["process"] in [
+        assert p["process"] in [
             "openroad",
             "klayout",
             "iverilog",
@@ -181,9 +183,16 @@ def result(folder, samples=None):
             and p["elf_machine"] == 62
             and p["runtime"] == "container"
         )
+        if p["process"] != p["exe"]:
+            # comm and exe are separate procfs reads. Preserve the observation
+            # separately. A hash helper is never evidence for the EDA process.
+            assert (p["process"], p["exe"]) == ("openroad", "sha256sum")
+            transitions.append(p)
+        else:
+            same_name.append(p)
     for i in [1, 2, 3]:
         assert {"openroad", "klayout"} <= {
-            p["process"] for p in proc if p["run"] == i and p["kind"] == "oracle"
+            p["process"] for p in same_name if p["run"] == i and p["kind"] == "oracle"
         }
     return dict(
         verified_trials=len(all_trials),
@@ -201,7 +210,8 @@ def result(folder, samples=None):
         layouts=layouts,
         written_file_sizes=artifacts,
         continued_odb=outputs,
-        observed=proc,
+        observed=same_name,
+        excluded_name_mismatches=transitions,
     )
 
 

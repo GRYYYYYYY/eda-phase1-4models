@@ -40,8 +40,13 @@ def sample(cg, seen, report):
                 else "host",
             )
             report(row)
-            seen.add(path)
             assert not name.startswith("qemu") and not path.startswith("qemu")
             assert same and arch == 62 and row["runtime"] == "container"
+            if (
+                name == path
+                and (proc / "comm").read_text().strip() == path
+                and Path(os.readlink(exe)).name == path
+            ):
+                seen.add(path)
     except (OSError, ValueError):
         return

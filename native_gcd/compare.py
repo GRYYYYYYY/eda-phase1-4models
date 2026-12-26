@@ -75,6 +75,10 @@ def validate(rows, label):
             assert row["members"] == 75 and re.fullmatch("[a-f0-9]{64}", row["continued"])
             continue
         assert row["wall_s"] > 0 and math.isfinite(row["wall_s"])
+        assert row["cpu_s"] >= 0 and math.isfinite(row["cpu_s"]) and row["peak_memory_B"] > 0
+        for key in ("rbytes", "wbytes", "rchar", "wchar", "in_blocks", "out_blocks"):
+            if row.get(key) is not None:
+                assert type(row[key]) is int and row[key] >= 0
         if cat in ("flow", "recovery"):
             if stage == "plain_odb":
                 assert row["import_error"] and not row["ok"]
@@ -190,6 +194,18 @@ def crosscheck(data):
     for name in ("native", "tcg"):
         secs = proof[name]["cold_layer_export_s"]
         assert 0 < secs <= data[name]["docker", "build", 1]["wall_s"]
+    assert all(
+        p["process"] == p["exe"]
+        and p["arch"] == "x86_64"
+        and p["elf_machine"] == 62
+        and p["same_kernel"]
+        and p["runtime"] == "container"
+        for p in doc["observed"]
+    )
+    assert all(
+        (p["process"], p["exe"]) == ("openroad", "sha256sum")
+        for p in doc["excluded_name_mismatches"]
+    )
     assert doc["verified_trials"] == 12 and doc["identical_inputs"]["context"] == identity.EXPECTED
     assert len(doc["receipts"]) == 12
     for receipt in doc["receipts"]:

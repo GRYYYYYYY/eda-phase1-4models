@@ -1,0 +1,221 @@
+{
+  "native": {
+    "builder": [
+      "Driver: docker",
+      "Status:           running",
+      "BuildKit version: v0.25.2"
+    ],
+    "buildx": "github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25",
+    "cgroup_rw": true,
+    "checked_uid_2000": [
+      1,
+      2,
+      3
+    ],
+    "cold_layer_export_s": 664.5,
+    "compose": "Docker Compose version v2.32.4",
+    "data_fs": "tmpfs",
+    "docker": {
+      "Architecture": "x86_64",
+      "CPUSet": true,
+      "CgroupDriver": "cgroupfs",
+      "CgroupVersion": "2",
+      "ContainersRunning": 0,
+      "CpuCfsQuota": true,
+      "Driver": "overlay2",
+      "DriverStatus": [
+        [
+          "Backing Filesystem",
+          "tmpfs"
+        ],
+        [
+          "Supports d_type",
+          "true"
+        ],
+        [
+          "Using metacopy",
+          "true"
+        ],
+        [
+          "Native Overlay Diff",
+          "false"
+        ],
+        [
+          "userxattr",
+          "false"
+        ]
+      ],
+      "Images": 0,
+      "MemTotal": 421100806144,
+      "MemoryLimit": true,
+      "NCPU": 41,
+      "PidsLimit": true,
+      "SecurityOptions": [
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ],
+      "ServerVersion": "28.5.2"
+    },
+    "dockerd_elf_x86_64": true,
+    "initial": {
+      "cgroup": {
+        "cgroup.controllers": "cpuset cpu io memory hugetlb pids",
+        "cgroup.subtree_control": "",
+        "cpu.max": "3975000 100000",
+        "io.max": "",
+        "memory.max": "412676521984",
+        "pids.max": "max"
+      },
+      "commands": {
+        "buildctl": false,
+        "containerd": false,
+        "docker": false,
+        "dockerd": false,
+        "fuse-overlayfs": false,
+        "mkfs.xfs": false,
+        "python3": true,
+        "runc": false,
+        "unshare": true,
+        "xfs_quota": false
+      },
+      "local_socket": false
+    },
+    "kernel": "6.12.47",
+    "kvm_guest": true,
+    "layer_fingerprints": [
+      {
+        "id": "sha256:e7797fdc8e2b158dd72b698fdbe442f388800faca4eb346efd57709c1d32c895",
+        "layers": 53,
+        "rootfs": "98088e132cdd594720469abaa091179593054b4f1df9b4943db9ee4603c97a67"
+      },
+      {
+        "id": "sha256:c81e0d6a456c5a24dcfe9fce488c63fae4330f7d1a258fcc72d038926e9ef8ca",
+        "layers": 53,
+        "rootfs": "98088e132cdd594720469abaa091179593054b4f1df9b4943db9ee4603c97a67"
+      },
+      {
+        "id": "sha256:5257f07211f21b68c59ba15c329dfba5cffb97943f433cdf16671a28d7e72dc6",
+        "layers": 53,
+        "rootfs": "98088e132cdd594720469abaa091179593054b4f1df9b4943db9ee4603c97a67"
+      },
+      {
+        "id": "sha256:b24b3acc6aefe67f286bbd870ef9ebe7406b9cdd022aca6fba085e4837614840",
+        "layers": 53,
+        "rootfs": "98088e132cdd594720469abaa091179593054b4f1df9b4943db9ee4603c97a67"
+      },
+      {
+        "id": "sha256:86c7db40105df02cd7626697de6ba4a1e9c3fc7c564a3a2c5d333b4722111813",
+        "layers": 53,
+        "rootfs": "98088e132cdd594720469abaa091179593054b4f1df9b4943db9ee4603c97a67"
+      },
+      {
+        "id": "sha256:f4a529b783594fa889addedcdbd3a373450559697cc8f7dbf754f18568bd5c94",
+        "layers": 53,
+        "rootfs": "98088e132cdd594720469abaa091179593054b4f1df9b4943db9ee4603c97a67"
+      },
+      {
+        "id": "sha256:42bd6321db4d5a07163babeba6da1d5c31953968b9a2b218619bc16906a9ec94",
+        "layers": 53,
+        "rootfs": "98088e132cdd594720469abaa091179593054b4f1df9b4943db9ee4603c97a67"
+      }
+    ],
+    "machine": "x86_64",
+    "overlay_redirect_enabled": true,
+    "version": "28.5.2 28.5.2 amd64",
+    "xfs_quota_disabled": true
+  },
+  "patched_dockerfile_sha256": "c8496b4082898f09f228da8efbdac8fea26734ffb5fac6b4f72fc2f63f6e6602",
+  "spec_sha256": {
+    "functional.md": "05284c6bb041e64924813579b1787afd8ce516b2a72e44f03821648517acd641",
+    "interface.md": "33d43009f10251c8de4a8b7211b40645534d07c3f3d2a3cef40d32b9b7084375",
+    "ir_supply.json": "b80aef116a6b9b11100dbf75a999880314c7bda41c68a361617ce1979b64a3a9"
+  },
+  "task_sha256": "bd97f43f83466739bb0f3341838047d524839132c5787c8403701b2da3c36a53",
+  "tcg": {
+    "boots": {
+      "baseline/trial1": {
+        "Backing Filesystem": "xfs",
+        "CPUs": "16",
+        "Cgroup Driver": "cgroupfs",
+        "Cgroup Version": "2",
+        "Kernel Version": "7.4.0",
+        "Native Overlay Diff": "true",
+        "Server Version": "28.5.2",
+        "Storage Driver": "overlay2",
+        "Total Memory": "33.29GiB",
+        "checked_uid_2000": [
+          1
+        ],
+        "prjquota": true,
+        "redirect_dir": false
+      },
+      "baseline/trial2": {
+        "Backing Filesystem": "xfs",
+        "CPUs": "16",
+        "Cgroup Driver": "cgroupfs",
+        "Cgroup Version": "2",
+        "Kernel Version": "7.4.0",
+        "Native Overlay Diff": "false",
+        "Server Version": "28.5.2",
+        "Storage Driver": "overlay2",
+        "Total Memory": "33.29GiB",
+        "checked_uid_2000": [
+          2,
+          3
+        ],
+        "prjquota": true,
+        "redirect_dir": true
+      },
+      "micro/trial1": {
+        "Backing Filesystem": "xfs",
+        "CPUs": "16",
+        "Cgroup Driver": "cgroupfs",
+        "Cgroup Version": "2",
+        "Kernel Version": "7.4.0",
+        "Native Overlay Diff": "true",
+        "Server Version": "28.5.2",
+        "Storage Driver": "overlay2",
+        "Total Memory": "33.29GiB",
+        "checked_uid_2000": [
+          1
+        ],
+        "prjquota": true,
+        "redirect_dir": false
+      },
+      "micro/trial2": {
+        "Backing Filesystem": "xfs",
+        "CPUs": "16",
+        "Cgroup Driver": "cgroupfs",
+        "Cgroup Version": "2",
+        "Kernel Version": "7.4.0",
+        "Native Overlay Diff": "true",
+        "Server Version": "28.5.2",
+        "Storage Driver": "overlay2",
+        "Total Memory": "33.29GiB",
+        "checked_uid_2000": [
+          2,
+          3
+        ],
+        "prjquota": true,
+        "redirect_dir": false
+      },
+      "recovery/trial1": {
+        "Backing Filesystem": "xfs",
+        "CPUs": "16",
+        "Cgroup Driver": "cgroupfs",
+        "Cgroup Version": "2",
+        "Kernel Version": "7.4.0",
+        "Native Overlay Diff": "true",
+        "Server Version": "28.5.2",
+        "Storage Driver": "overlay2",
+        "Total Memory": "33.29GiB",
+        "checked_uid_2000": [
+          2
+        ],
+        "prjquota": true,
+        "redirect_dir": false
+      }
+    },
+    "cold_layer_export_s": 22.3
+  }
+}
