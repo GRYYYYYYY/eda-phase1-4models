@@ -1,0 +1,6 @@
+--- a/environment/Dockerfile
++++ b/environment/Dockerfile
+@@ -74,2 +74,3 @@
+ COPY --chmod=0644 spec/ /app/spec/
++RUN chmod 0555 /app/spec
+ COPY --chmod=0644 constraint.sdc /app/constraint.sdc

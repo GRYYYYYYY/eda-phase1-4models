@@ -1,0 +1,266 @@
+{
+  "runtime": {
+    "harbor": "0.21.0",
+    "docker": "28.5.2",
+    "archived": "sha256:508158c3654047476fa4f791802e2d9989494ad5d611b5aceedad6e180a04943",
+    "image_matches_archive": false,
+    "rtl": "PASS transactions=128 reset_aborts=2 max_latency=30",
+    "gates": "PASS transactions=128 reset_aborts=2 max_latency=30",
+    "repeat": "PASS transactions=128 reset_aborts=2 max_latency=30",
+    "instances": 420,
+    "readback": "READBACK top=gcd instances=420 rows=35 terminals=54",
+    "sealed": "complete",
+    "stopped": true,
+    "isolation": {
+      "network_mode": "none",
+      "allocated_cpus": 16,
+      "memory_bytes": 25769803776,
+      "pids_limit": 4096,
+      "actual_image_id": "sha256:74b4c8f4dc4aa57b6c090bcfe293b854d78c2dc95207cab19e3f40d76fa0d892",
+      "context_sha256": "8175968785df6f6b1325a1354be0611c755326d7c742ab6b7262f3aa0883b130"
+    },
+    "before": {
+      "uid": 2000,
+      "mode": "0o644",
+      "owner": 0,
+      "searchable": false,
+      "writable": false,
+      "files": {
+        "functional.md": {
+          "read": false,
+          "reason": "EACCES"
+        },
+        "interface.md": {
+          "read": false,
+          "reason": "EACCES"
+        },
+        "ir_supply.json": {
+          "read": false,
+          "reason": "EACCES"
+        }
+      },
+      "workdir_write": true,
+      "hidden_denied": true,
+      "spec_names": true,
+      "toolchain": {
+        "openroad": {
+          "bare": false,
+          "after_env": true,
+          "version_runs": true
+        },
+        "yosys": {
+          "bare": true,
+          "after_env": true,
+          "version_runs": true
+        },
+        "iverilog": {
+          "bare": true,
+          "after_env": true
+        },
+        "vvp": {
+          "bare": true,
+          "after_env": true
+        },
+        "klayout": {
+          "bare": true,
+          "after_env": true
+        }
+      },
+      "official_selfcheck": true
+    },
+    "after": {
+      "uid": 2000,
+      "mode": "0o555",
+      "owner": 0,
+      "searchable": true,
+      "writable": false,
+      "files": {
+        "functional.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "interface.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "ir_supply.json": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        }
+      },
+      "workdir_write": true,
+      "hidden_denied": true,
+      "spec_names": true,
+      "toolchain": {
+        "openroad": {
+          "bare": false,
+          "after_env": true,
+          "version_runs": true
+        },
+        "yosys": {
+          "bare": true,
+          "after_env": true,
+          "version_runs": true
+        },
+        "iverilog": {
+          "bare": true,
+          "after_env": true
+        },
+        "vvp": {
+          "bare": true,
+          "after_env": true
+        },
+        "klayout": {
+          "bare": true,
+          "after_env": true
+        }
+      },
+      "official_selfcheck": true
+    },
+    "sha256": {
+      "gates.v": "6920fbdafe23ee57871d0d7a168a3581de837eeb173faee93197a8d78a0961a0",
+      "floorplan.odb": "1cd242099104f8b778d817e707eae75c83fe5c7a325ea6953a17e7fd85fe2ba6"
+    }
+  },
+  "build": {
+    "harbor": "0.21.0",
+    "docker": "28.5.2",
+    "archived": "sha256:508158c3654047476fa4f791802e2d9989494ad5d611b5aceedad6e180a04943",
+    "image_matches_archive": false,
+    "rtl": "PASS transactions=128 reset_aborts=2 max_latency=30",
+    "gates": "PASS transactions=128 reset_aborts=2 max_latency=30",
+    "repeat": "PASS transactions=128 reset_aborts=2 max_latency=30",
+    "instances": 420,
+    "readback": "READBACK top=gcd instances=420 rows=35 terminals=54",
+    "sealed": "complete",
+    "stopped": true,
+    "isolation": {
+      "network_mode": "none",
+      "allocated_cpus": 16,
+      "memory_bytes": 25769803776,
+      "pids_limit": 4096,
+      "actual_image_id": "sha256:90e292aa2d39cadb6589d53ee71ab028f5e582b9aa5219c8fb2d80f8401b3579",
+      "context_sha256": "ea9610d8973f81ee7559dfa2c2d33d757ff14abedbce0614a1ca47bc578079ee"
+    },
+    "before": {
+      "uid": 2000,
+      "mode": "0o555",
+      "owner": 0,
+      "searchable": true,
+      "writable": false,
+      "files": {
+        "functional.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "interface.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "ir_supply.json": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        }
+      },
+      "workdir_write": true,
+      "hidden_denied": true,
+      "spec_names": true,
+      "toolchain": {
+        "openroad": {
+          "bare": false,
+          "after_env": true,
+          "version_runs": true
+        },
+        "yosys": {
+          "bare": true,
+          "after_env": true,
+          "version_runs": true
+        },
+        "iverilog": {
+          "bare": true,
+          "after_env": true
+        },
+        "vvp": {
+          "bare": true,
+          "after_env": true
+        },
+        "klayout": {
+          "bare": true,
+          "after_env": true
+        }
+      },
+      "official_selfcheck": true
+    },
+    "after": {
+      "uid": 2000,
+      "mode": "0o555",
+      "owner": 0,
+      "searchable": true,
+      "writable": false,
+      "files": {
+        "functional.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "interface.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "ir_supply.json": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        }
+      },
+      "workdir_write": true,
+      "hidden_denied": true,
+      "spec_names": true,
+      "toolchain": {
+        "openroad": {
+          "bare": false,
+          "after_env": true,
+          "version_runs": true
+        },
+        "yosys": {
+          "bare": true,
+          "after_env": true,
+          "version_runs": true
+        },
+        "iverilog": {
+          "bare": true,
+          "after_env": true
+        },
+        "vvp": {
+          "bare": true,
+          "after_env": true
+        },
+        "klayout": {
+          "bare": true,
+          "after_env": true
+        }
+      },
+      "official_selfcheck": true
+    },
+    "sha256": {
+      "gates.v": "6920fbdafe23ee57871d0d7a168a3581de837eeb173faee93197a8d78a0961a0",
+      "floorplan.odb": "1cd242099104f8b778d817e707eae75c83fe5c7a325ea6953a17e7fd85fe2ba6"
+    }
+  }
+}

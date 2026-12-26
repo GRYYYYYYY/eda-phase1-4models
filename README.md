@@ -4,6 +4,14 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Doc
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## 独立验证支线 · IC-Atlas GCD 规格权限
+
+两台 CPU 实例在历史镜像和禁用缓存重建的镜像中均复现了同一故障。官方自检通过时，UID 2000 仍无法读取三份规格。仅把 `/app/spec` 目录从 `0644` 改为 `0555`，三份文件便全部可读且哈希匹配。两种修复方式均通过了 RTL、门级仿真和初始平面规划回读。这项离线验证独立于下方 A/B 排期，未调用受测模型，也未产生官方得分。
+
+[验证报告与复跑步骤](docker0_check/README.md) · [单行修复](docker0_check/spec_fix.patch) · [自写设计与测试台](docker0_check/atlas_gcd_integration/design) · [脱敏快照](docker0_check/snapshot)
+
+在仓库根目录执行 `python3 -B docker0_check/compare.py` 即可核对已发布结果。
+
 ## Phase 1.2 进度 · 2026-12-26 UTC
 
 **CO55 真实接入已验证，GCD 尚未完成交付。** 重做 A 在输出截断后中止，未取得评分。重做 B 缺少最终数据库和 GDS，OTQ 为 0。后续 B 单独探索中，一个临时版本完成了零布线违例的详细布线，但时序仍有负裕量。付费调用已停止，账单待核对。探索不改变原成绩。
