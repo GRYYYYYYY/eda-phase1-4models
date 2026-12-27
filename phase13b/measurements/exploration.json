@@ -1,0 +1,238 @@
+{
+  "OTQ": 0.0805,
+  "agent_setup_s": 40.98415780067444,
+  "archive": {
+    "6_final.def": "bbead20b667ae4e0d9a537476b212d979c737bc07d9ba8a411004896e3d94674",
+    "6_final.gds": "85b84bc8e52740606aaac21556cadd399be760b196b2423645824dfe12521d7a",
+    "6_final.odb": "b1b5f10fb76dad6e9e9cf2689e4972263f0bf9914ba4b202059e82439c371bb0",
+    "6_final.spef": "4dcbadbcfad84a5ad3a54497e3a2b82cab03e581b8828f7870b6bb4909a1e50c",
+    "endorse/6_final.def": "bbead20b667ae4e0d9a537476b212d979c737bc07d9ba8a411004896e3d94674",
+    "endorse/6_final.gds": "04d4e9c4315122eee1653b81919c13db7d7d4ab29d00798eb8ec2a7690469b3c"
+  },
+  "checkpoints": 2,
+  "claim": "none",
+  "claim_available": true,
+  "cumulative_solve_s": 54909.812,
+  "environment": "qemu-tcg",
+  "file_matches": {
+    "inputs": {
+      "matched": 4,
+      "total": 4
+    },
+    "outputs": {
+      "matched": 25,
+      "total": 25
+    }
+  },
+  "final": {
+    "functional": {
+      "passed": 13,
+      "required": 13
+    },
+    "g": 0.31851502521529024,
+    "metrics": {
+      "benchmark_energy_nj": 1.5221370092127675,
+      "die_area_um2": 4900.0,
+      "drc_count": 0.0,
+      "perf_ns": 44.290241852785556,
+      "setup_meets_activity_clock": false,
+      "wns_ns": -3.3084240727888883
+    },
+    "physical": {
+      "passed": 15,
+      "required": 15
+    },
+    "qualified": true,
+    "verified": true,
+    "work_cpu_ns": 26200320205000
+  },
+  "final_qualified": true,
+  "final_quality_score": 0.31851502521529024,
+  "geometry": {
+    "all_polygons_equal": true,
+    "layers": 36,
+    "layers_with_differences": 0,
+    "structure": {
+      "delivered": {
+        "date_records": 68,
+        "ignoring_dates_and_properties": "73295e320df5a43333473541f95f107b1f9ab45405312b1271f8b3b07203754b",
+        "property_bytes": 95542,
+        "property_pairs": 5526
+      },
+      "endorsed": {
+        "date_records": 68,
+        "ignoring_dates_and_properties": "73295e320df5a43333473541f95f107b1f9ab45405312b1271f8b3b07203754b",
+        "property_bytes": 93900,
+        "property_pairs": 5436
+      }
+    },
+    "text_and_anchor_equal": true,
+    "text_counts": [
+      7408,
+      7408
+    ],
+    "version": "0.30.7"
+  },
+  "grading_status": "complete",
+  "history": [
+    {
+      "admitted": true,
+      "functional": {
+        "passed": 13,
+        "required": 13
+      },
+      "g": 0.29201430347947194,
+      "input_odb": "96376073dc85844e142c4516a49f456620eceddfa7a6b7819ad4ff550d50505e",
+      "iter": 0,
+      "metrics": {
+        "benchmark_energy_nj": 1.5519885960034643,
+        "die_area_um2": 5184.0,
+        "drc_count": 0.0,
+        "perf_ns": 44.78475040265638,
+        "setup_meets_activity_clock": false,
+        "wns_ns": -3.3576449237992856
+      },
+      "physical": {
+        "passed": 15,
+        "required": 15
+      },
+      "qualified": true,
+      "registered_boundary": 191,
+      "verified": true,
+      "work_cpu_ns": 18999147887000
+    },
+    {
+      "admitted": true,
+      "functional": {
+        "passed": 13,
+        "required": 13
+      },
+      "g": 0.31851502521529024,
+      "input_odb": "b1b5f10fb76dad6e9e9cf2689e4972263f0bf9914ba4b202059e82439c371bb0",
+      "iter": 1,
+      "metrics": {
+        "benchmark_energy_nj": 1.5221370092127675,
+        "die_area_um2": 4900.0,
+        "drc_count": 0.0,
+        "perf_ns": 44.290241852785556,
+        "setup_meets_activity_clock": false,
+        "wns_ns": -3.3084240727888883
+      },
+      "physical": {
+        "passed": 15,
+        "required": 15
+      },
+      "qualified": true,
+      "registered_boundary": 217,
+      "verified": true,
+      "work_cpu_ns": 25985019556000
+    }
+  ],
+  "history_evaluation_s": 1421.8421000400012,
+  "horizon_cpu_s": 26200.320205,
+  "normalization": {
+    "benchmark_energy_nj": 1.0223633043234972,
+    "die_area_um2": 3683.5328,
+    "perf_ns": 27.93945993425635
+  },
+  "official": false,
+  "official_metrics": {
+    "effcp_ns": 4.408424072788888,
+    "errors": 0.0,
+    "pass_count": 115.0,
+    "power_mw": 4.924416076392,
+    "total_count": 115.0
+  },
+  "paused_approx_s": 2401.225234746933,
+  "prior_segments": [
+    {
+      "agent_seconds": 1378.264,
+      "gateway_posts": 28,
+      "segment": "gcd-redo",
+      "tool_events": 28
+    },
+    {
+      "agent_seconds": 1102.445,
+      "gateway_posts": 10,
+      "segment": "gcd-B-explore",
+      "tool_events": 11
+    },
+    {
+      "agent_seconds": 3447.388,
+      "gateway_posts": 16,
+      "segment": "gcd-B-prefix",
+      "tool_events": 25
+    },
+    {
+      "agent_seconds": 2772.807,
+      "gateway_posts": 24,
+      "segment": "gcd-B-shared",
+      "tool_events": 24
+    },
+    {
+      "agent_seconds": 13040.664,
+      "gateway_posts": 85,
+      "segment": "gcd-B-route",
+      "tool_events": 104
+    },
+    {
+      "agent_seconds": 3771.608,
+      "gateway_posts": 41,
+      "segment": "gcd-B-finish",
+      "tool_events": 65
+    },
+    {
+      "agent_seconds": 1749.969,
+      "gateway_posts": 14,
+      "segment": "gcd-B-delivery",
+      "tool_events": 24
+    },
+    {
+      "agent_seconds": 492.469,
+      "gateway_posts": 4,
+      "segment": "gcd-B-handoff",
+      "tool_events": 4
+    }
+  ],
+  "qualified_checkpoints": 2,
+  "remaining_protocol_s": 2690.188,
+  "retries": 0,
+  "same_measurement_commands": true,
+  "same_parasitics_except_date": true,
+  "task_passed": false,
+  "terminal": "end_turn",
+  "threshold": 1.01,
+  "timing": {
+    "agent_s": 27154.19828391075,
+    "cleanup_tail_s": 17.734819889068604,
+    "harbor_wall_s": 29649.989603996277,
+    "host_to_harbor_s": 32.70325708389282,
+    "min_boundary_delta_s": 12.829943418502808,
+    "pre_first_request_s": 41.634581089019775,
+    "provider_request_wall_s": 3404.0975065231323,
+    "provider_tool_overlap_approx_s": 9.105253219604492,
+    "restore_only_s": null,
+    "result_to_host_boundary_s": 3905.7135367393494,
+    "setup_s": 86.92095398902893,
+    "tool_wall_s": 15821.57299041748,
+    "total_client_wall_s": 29683.535150051117,
+    "unreturned_tools": 0,
+    "verifier_s": 2322.157186985016
+  },
+  "training_use": "evaluation_only",
+  "unresolved_send": false,
+  "usage": {
+    "active_pending": 0,
+    "posts": 418,
+    "previous": [
+      222,
+      285,
+      27755.614
+    ],
+    "tools": 503,
+    "verified_boundaries": 218,
+    "verified_segment_receipts": 196
+  },
+  "verified_files": 1933,
+  "vm_wall_s": 29892.126
+}

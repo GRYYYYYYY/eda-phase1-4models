@@ -1,0 +1,106 @@
+{
+  "accounting": "evaluation_only",
+  "distinct_containers": 3,
+  "local_posts": 5,
+  "loopback_counts": {
+    "aborted-1": 1,
+    "normal": 2,
+    "truncated": 2
+  },
+  "real_model_requests": 0,
+  "receipts": [
+    {
+      "checkpoints": 0,
+      "environment": "native",
+      "kind": "noop",
+      "otq": 0.0,
+      "profile": "0cc212d810f33081dd984148ac2c6cc86b0d8c92056c11f37d1f40538d005c1f",
+      "qualified": false,
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "6d554f11776997b2c1bdefdc22514249d79ded37b55c866387fb08ac377730be",
+      "run": 1,
+      "seal": "bdac52e7bc4d6320ccbcc65a139c986e36c8f1a5fc51b33603ae2a0179e9a05e",
+      "task_passed": false
+    },
+    {
+      "checkpoints": 0,
+      "environment": "native",
+      "finish": "end_turn",
+      "kind": "normal",
+      "mock_http": 2,
+      "otq": 0.0,
+      "profile": "c551e449a5083c610bcc7f90bd2e1bc69e3d898d47fdc0b3cbc5ac82b9eebde9",
+      "qualified": false,
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "365068cab4abdec4636be168c2e4745e3564812e46beb166a4d4f295f722dcee",
+      "run": 1,
+      "seal": "b33a83c5bf36cb14e90e0d2e976a9ad3b3df28e9a9bb4eeb008bc54d4bf73056",
+      "task_passed": false,
+      "tool_rc": 0
+    },
+    {
+      "checkpoints": 0,
+      "environment": "native",
+      "finish": "max_tokens",
+      "kind": "truncated",
+      "mock_http": 2,
+      "otq": 0.0,
+      "profile": "88be10abe4e75e796d332ec21fb00fc19d697cc9d6eb94485f367f13114edeff",
+      "qualified": false,
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "c094a20bc06ab66c17e5e9cfdb16cef24e4be5e12084f200e10cf65ba1d266d2",
+      "run": 1,
+      "seal": "26c016188039a35c84c53e6d513f710e9b674d95c78ad6c87571691d90e84a75",
+      "task_passed": false,
+      "tool_rc": 23
+    }
+  ],
+  "scope": "isolated_mock_and_noop",
+  "timing": {
+    "noop": {
+      "agent_execution": 1.0424129962921143,
+      "environment_setup": 15.537000894546509,
+      "harbor_result": 45.24628400802612,
+      "runner": 55.898668,
+      "seal_reason": "finished",
+      "verifier": 12.187944889068604
+    },
+    "normal": {
+      "agent_execution": 9.534399032592773,
+      "environment_setup": 16.296792030334473,
+      "harbor_result": 56.22720193862915,
+      "host_prepare": 19.407889127731323,
+      "mock_service": 0.0673975944519043,
+      "model_wait": null,
+      "post_verify_runner": 11.55350399017334,
+      "restore": 2.369673490524292,
+      "restore_cleanup": 0.609318733215332,
+      "runner": 68.16699862480164,
+      "seal_reason": "finished",
+      "snapshot_to_ack": 3.107015609741211,
+      "tool": 1.1816236972808838,
+      "verifier": 11.960715055465698,
+      "wall": 90.6974630355835
+    },
+    "truncated": {
+      "agent_execution": 8.818248987197876,
+      "environment_setup": 15.897096872329712,
+      "harbor_result": 55.33329892158508,
+      "host_prepare": 18.23740315437317,
+      "mock_service": 0.06526613235473633,
+      "model_wait": null,
+      "post_verify_runner": 11.687143325805664,
+      "restore": 2.610914707183838,
+      "restore_cleanup": 0.5637915134429932,
+      "runner": 66.73019027709961,
+      "seal_reason": "finished",
+      "snapshot_to_ack": 2.7634005546569824,
+      "tool": 1.063999891281128,
+      "verifier": 12.007285118103027,
+      "wall": 88.31621861457825
+    }
+  }
+}

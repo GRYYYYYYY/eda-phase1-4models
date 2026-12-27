@@ -4,6 +4,17 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Doc
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## Phase 1.3B · 原生交付与 GCD B 终稿
+
+**原生无计费演练通过，真实 B 交付了合格终稿。** 原生端独立恢复并核对了 8 个工作点，真实模型请求为 0。原有 QEMU TCG 会话完成两个合格检查点，终稿质量分 0.318515，OTQ 0.0805，未达到 1.01 的任务门槛。本段为单独探索，不计入历史 A/B 成绩。
+
+[进展与判分报告](PHASE1_3B.md) · [脱敏数据](phase13b/measurements/) · [离线复核与接入脚本](phase13b/README.md)
+
+```bash
+python3 -B phase13b/check_series.py
+python3 -B phase13b/check_progress.py
+```
+
 ## Phase 1.3A · 原生 DinD 迁移验证
 
 [对比报告](native_gcd/REPORT.md) · [三轮计时和资源记录](native_gcd/TIMINGS.md) · [复现步骤](native_gcd/README.md) · [原始计时事件](native_gcd/measurements/)

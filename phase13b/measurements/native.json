@@ -1,0 +1,78 @@
+{
+  "base_load_s": 167.09199999999998,
+  "builds": [
+    {
+      "cache_hits": 0,
+      "cpu_s": 2461.539356,
+      "method": "instance_cgroup_anon",
+      "peak_memory_B": 7171842048,
+      "rbytes": null,
+      "run": 1,
+      "wall_s": 675.274299,
+      "wbytes": null
+    },
+    {
+      "cache_hits": 29,
+      "cpu_s": 2.741187,
+      "method": "instance_cgroup_anon",
+      "peak_memory_B": 7160406016,
+      "rbytes": null,
+      "run": 2,
+      "wall_s": 2.794126,
+      "wbytes": null
+    }
+  ],
+  "engine_prepare_s": 181.35762882232666,
+  "host": {
+    "CgroupDriver": "cgroupfs",
+    "CgroupVersion": "2",
+    "Driver": "overlay2",
+    "MemoryLimit": true,
+    "PidsLimit": true,
+    "builder": [
+      "Driver: docker",
+      "Status:           running",
+      "BuildKit version: v0.25.2"
+    ],
+    "compose": "Docker Compose version v2.32.4",
+    "data_fs": "tmpfs",
+    "machine": "x86_64",
+    "version": "28.5.2 28.5.2 amd64"
+  },
+  "layers": {
+    "built": {
+      "layers": 53,
+      "rootfs": "a27a8b9034e67b0827cee772760f6e17dd745a0fb771bee73c881ca0a276f1b1"
+    },
+    "noop": {
+      "layers": 53,
+      "rootfs": "a27a8b9034e67b0827cee772760f6e17dd745a0fb771bee73c881ca0a276f1b1"
+    },
+    "normal": {
+      "layers": 53,
+      "rootfs": "a27a8b9034e67b0827cee772760f6e17dd745a0fb771bee73c881ca0a276f1b1"
+    },
+    "truncated": {
+      "layers": 53,
+      "rootfs": "a27a8b9034e67b0827cee772760f6e17dd745a0fb771bee73c881ca0a276f1b1"
+    }
+  },
+  "lease": {
+    "other_state_exit": 73,
+    "second_started": false
+  },
+  "mock_only": true,
+  "shutdown": {
+    "cgroups_restored": true,
+    "cleanup_s": 3.3445003032684326,
+    "engine_exit": 0,
+    "engine_lifetime_s": 17869.16085958481,
+    "no_containers": true,
+    "own_temp_removed": true
+  },
+  "specs": {
+    "functional.md": "05284c6bb041e64924813579b1787afd8ce516b2a72e44f03821648517acd641",
+    "interface.md": "33d43009f10251c8de4a8b7211b40645534d07c3f3d2a3cef40d32b9b7084375",
+    "ir_supply.json": "b80aef116a6b9b11100dbf75a999880314c7bda41c68a361617ce1979b64a3a9"
+  }
+}
