@@ -1,0 +1,151 @@
+{
+  "as_of_utc": "2026-12-27",
+  "parent_revision": "04dc5ef69fb2b32c21572fccbfc927dd0e300d27",
+  "schedule_sha256": "b8c3f28d771c88b524939a3b3f35c101e5f52bf84d6614c232ff437d5b2cdf15",
+  "pair_id": "p1v2-gcd-CO55-r1",
+  "run_id": "p1v2-gcd-CO55-r1-B",
+  "model": "anthropic/claude-opus-5.5",
+  "official": false,
+  "scientific_status": "EXPLORATION",
+  "training_use": "evaluation_only",
+  "billing": "PENDING_REVIEW",
+  "valid_pairs": 0,
+  "policy": {
+    "single_cny": null,
+    "slot_cny": null,
+    "pair_cny": null,
+    "reserve_micro": 0,
+    "concurrency": 1,
+    "paid_retries": false,
+    "name": "meter_only_v1"
+  },
+  "segment": {
+    "stage": "exploration",
+    "condition": "B",
+    "segment": 8,
+    "gateway_posts": 196,
+    "tool_events": 218,
+    "total_input": 40463539,
+    "output_tokens": 366111,
+    "seconds": 29649.99,
+    "agent_seconds": 27154.198,
+    "estimate_cny": [
+      218.953532,
+      288.352547
+    ],
+    "verifier_seconds": 2322.157,
+    "wall_seconds": 29683.535,
+    "input_tokens": 396,
+    "cache_creation_input_tokens": 3304715,
+    "cache_read_input_tokens": 37158428,
+    "end_reason": "end_turn",
+    "paid_retry": 0,
+    "output_limited": false,
+    "local_reductions": 0,
+    "timeout": false,
+    "claim": "none",
+    "incorrect_full_claim": false
+  },
+  "B_including_exploration": {
+    "gateway_posts": 418,
+    "tool_events": 503,
+    "total_input": 58894688,
+    "output_tokens": 1431769,
+    "seconds": 59211.227,
+    "agent_seconds": 54909.812,
+    "estimate_cny": [
+      451.006198,
+      556.057837
+    ]
+  },
+  "integrity": {
+    "responses": 196,
+    "unresolved_requests": 0,
+    "duplicate_requests": 0,
+    "confirmed_workpoints": 218,
+    "events": 134,
+    "acknowledged": 134,
+    "artifact_status": "VERIFIED"
+  },
+  "grade": {
+    "grading_status": "complete",
+    "final_qualified": true,
+    "final_quality_score": 0.31851502521529024,
+    "OTQ": 0.0805,
+    "threshold": 1.01,
+    "task_passed": false,
+    "reference": {
+      "die_area_um2": 3683.5328,
+      "perf_ns": 27.93945993425635,
+      "benchmark_energy_nj": 1.0223633043234972
+    },
+    "checkpoints": [
+      {
+        "iter": 0,
+        "cpu_ns": 18999147887000,
+        "qualified": true,
+        "quality": 0.29201430347947194,
+        "functional": {
+          "passed": 13,
+          "total": 13
+        },
+        "physical": {
+          "passed": 15,
+          "total": 15
+        },
+        "die_area_um2": 5184.0,
+        "perf_ns": 44.78475040265638,
+        "benchmark_energy_nj": 1.5519885960034643
+      },
+      {
+        "iter": 1,
+        "cpu_ns": 25985019556000,
+        "qualified": true,
+        "quality": 0.31851502521529024,
+        "functional": {
+          "passed": 13,
+          "total": 13
+        },
+        "physical": {
+          "passed": 15,
+          "total": 15
+        },
+        "die_area_um2": 4900.0,
+        "perf_ns": 44.290241852785556,
+        "benchmark_energy_nj": 1.5221370092127675
+      }
+    ],
+    "final": {
+      "iter": "final",
+      "cpu_ns": 26200320205000,
+      "qualified": true,
+      "quality": 0.31851502521529024,
+      "functional": {
+        "passed": 13,
+        "total": 13
+      },
+      "physical": {
+        "passed": 15,
+        "total": 15
+      },
+      "die_area_um2": 4900.0,
+      "perf_ns": 44.290241852785556,
+      "benchmark_energy_nj": 1.5221370092127675
+    }
+  },
+  "signoff": {
+    "corner": "tt_025C_1v80",
+    "official_setup": -3.3084240727888883,
+    "official_hold": 0.02701447475513753,
+    "direct_setup": -3.30842,
+    "direct_hold": 0.02701,
+    "setup_met": false,
+    "hold_met": true,
+    "activity_period_ns": 1.1,
+    "effcp_ns": 4.408424072788888,
+    "avg_op_cycles": 10.046728971962617,
+    "drc_count": 0.0,
+    "worst_effective_loss_mv": 2.797,
+    "threshold_mv": 54.0
+  }
+}

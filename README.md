@@ -1,10 +1,20 @@
 # EDA Phase 1 · Four-model evaluation
 
-IC-Atlas digital design evaluation with a frozen A/B schedule and a CPU-only Docker calibration. **CO55 completed a live probe. No valid A/B pair is available yet.**
+IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docker calibration. **The CO55 GCD B exploration delivered a qualified final design. OTQ was 0.0805 against a 1.01 threshold. No valid A/B pair is available yet.**
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
-## Phase 1.2 进度 · 2026-12-26 UTC
+## Phase 1.3 进度 · 2026-12-27 UTC
+
+**CO55 GCD B 的独立探索已完成交付。** 终稿通过 13 组功能检查和 15 组物理检查，DRC 为 0，器件级 LVS 通过。建立裕量为 −3.30842 ns，未满足 1.10 ns 的目标周期。终稿质量分为 0.318515，OTQ 为 0.0805，未达到 1.01 的任务门槛。原正式成绩保持不变。
+
+本段从第七段探索的末次工作断点接续。新增 196 笔模型请求、218 次工具调用，未发现重复发送或未决请求。模型主动结束，平台逐笔实付待核查。
+
+[验收结果与 OTQ 解释](docs/PHASE1_3.md) · [脱敏数据](docs/phase1_3/summary.json) · [计量、断点与防重发代码](phase1_4models/co55_metered/) · [离线复算](check_phase13.py)
+
+在仓库根目录运行 `python3 -B check_phase13.py`，可核对历史累计量、费用估算、时序读数、终稿分与 OTQ。无需模型账户或 EDA 环境。
+
+## Phase 1.2 历史快照 · 2026-12-26 UTC
 
 **CO55 真实接入已验证，GCD 尚未完成交付。** 重做 A 在输出截断后中止，未取得评分。重做 B 缺少最终数据库和 GDS，OTQ 为 0。后续 B 单独探索中，一个临时版本完成了零布线违例的详细布线，但时序仍有负裕量。付费调用已停止，账单待核对。探索不改变原成绩。
 
