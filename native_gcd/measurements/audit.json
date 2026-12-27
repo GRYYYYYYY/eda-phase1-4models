@@ -1,0 +1,482 @@
+{
+  "cap_add": [
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "KILL",
+    "SETGID",
+    "SETUID"
+  ],
+  "cap_drop": [
+    "ALL"
+  ],
+  "continued_odb": {
+    "native1": "a3dd7e04943c77178c66c2b5000238cfd9137ef68929a168f279884eb7d20ac5",
+    "native2": "a3dd7e04943c77178c66c2b5000238cfd9137ef68929a168f279884eb7d20ac5",
+    "native3": "a3dd7e04943c77178c66c2b5000238cfd9137ef68929a168f279884eb7d20ac5",
+    "tcg1": "a3dd7e04943c77178c66c2b5000238cfd9137ef68929a168f279884eb7d20ac5",
+    "tcg2": "a3dd7e04943c77178c66c2b5000238cfd9137ef68929a168f279884eb7d20ac5",
+    "tcg3": "a3dd7e04943c77178c66c2b5000238cfd9137ef68929a168f279884eb7d20ac5"
+  },
+  "cpus": 16,
+  "excluded_name_mismatches": [
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "sha256sum",
+      "kind": "oracle",
+      "process": "openroad",
+      "run": 1,
+      "runtime": "container",
+      "same_kernel": true
+    }
+  ],
+  "identical_inputs": {
+    "context": "ea9610d8973f81ee7559dfa2c2d33d757ff14abedbce0614a1ca47bc578079ee",
+    "official_tests_manifest.json": "e495f383b0c86067998dd2992dd44482dc40df75e39c5c6c4ac8890398b47c9e",
+    "runtime_config.json": "30a8fa0463bdfbe92cc1d08e365d3b8902e4e7aa5c4efb82a45ab62f505d15da",
+    "source_tests_manifest.json": "4a79b9e744307d91ba6d19fa16cd652259b690bd32ff307ad2254855493f9670",
+    "task_config.toml": "e8a3484637ed4146da07bdbbae0d86b0c1cf26bb2b7228379f0a089fefc06068"
+  },
+  "ipc": "private",
+  "layouts": {
+    "native1": {
+      "bytes": 815536,
+      "cells": 60,
+      "raw": "7eb988b1e2dcba66265917fa1b509c19f01dabc83c267e83f96f57d408127290",
+      "without_dates": "89ef5571a2c7e535ec0f384d1bf78cc25ea470c74858c8aafe818cc08c74fef9"
+    },
+    "native2": {
+      "bytes": 815536,
+      "cells": 60,
+      "raw": "ba7a499879cf332cd82aa980c000e2324d0009f0403194a8254b461861a4407b",
+      "without_dates": "89ef5571a2c7e535ec0f384d1bf78cc25ea470c74858c8aafe818cc08c74fef9"
+    },
+    "native3": {
+      "bytes": 815536,
+      "cells": 60,
+      "raw": "2e0f0fe11e196c10304f3816a14a61c641564b4d5f36e48cad4945b1d185bd31",
+      "without_dates": "89ef5571a2c7e535ec0f384d1bf78cc25ea470c74858c8aafe818cc08c74fef9"
+    },
+    "tcg1": {
+      "bytes": 815536,
+      "cells": 60,
+      "raw": "0fe5d7671f1bcc86d1af794baa1dbf681fcd4aa5bb1da72fca56dba22daca8b3",
+      "without_dates": "89ef5571a2c7e535ec0f384d1bf78cc25ea470c74858c8aafe818cc08c74fef9"
+    },
+    "tcg2": {
+      "bytes": 815536,
+      "cells": 60,
+      "raw": "c38a2214010e07c4e97174cae73bdc673943b2ffe011edc42b884c716d57d6d8",
+      "without_dates": "89ef5571a2c7e535ec0f384d1bf78cc25ea470c74858c8aafe818cc08c74fef9"
+    },
+    "tcg3": {
+      "bytes": 815536,
+      "cells": 60,
+      "raw": "9c6b8c0886611927c19e50639297a1ebcc417c56d2e7223cd6dffef735d8009a",
+      "without_dates": "89ef5571a2c7e535ec0f384d1bf78cc25ea470c74858c8aafe818cc08c74fef9"
+    }
+  },
+  "memory_B": 25769803776,
+  "network": "none",
+  "observed": [
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "openroad",
+      "kind": "noop",
+      "process": "openroad",
+      "run": 1,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "openroad",
+      "kind": "oracle",
+      "process": "openroad",
+      "run": 1,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "yosys",
+      "kind": "oracle",
+      "process": "yosys",
+      "run": 1,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "klayout",
+      "kind": "oracle",
+      "process": "klayout",
+      "run": 1,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "iverilog",
+      "kind": "oracle",
+      "process": "iverilog",
+      "run": 1,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "vvp",
+      "kind": "oracle",
+      "process": "vvp",
+      "run": 1,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "openroad",
+      "kind": "noop",
+      "process": "openroad",
+      "run": 2,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "openroad",
+      "kind": "oracle",
+      "process": "openroad",
+      "run": 2,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "yosys",
+      "kind": "oracle",
+      "process": "yosys",
+      "run": 2,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "klayout",
+      "kind": "oracle",
+      "process": "klayout",
+      "run": 2,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "iverilog",
+      "kind": "oracle",
+      "process": "iverilog",
+      "run": 2,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "vvp",
+      "kind": "oracle",
+      "process": "vvp",
+      "run": 2,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "openroad",
+      "kind": "noop",
+      "process": "openroad",
+      "run": 3,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "openroad",
+      "kind": "oracle",
+      "process": "openroad",
+      "run": 3,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "yosys",
+      "kind": "oracle",
+      "process": "yosys",
+      "run": 3,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "klayout",
+      "kind": "oracle",
+      "process": "klayout",
+      "run": 3,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "iverilog",
+      "kind": "oracle",
+      "process": "iverilog",
+      "run": 3,
+      "runtime": "container",
+      "same_kernel": true
+    },
+    {
+      "arch": "x86_64",
+      "elf_machine": 62,
+      "exe": "vvp",
+      "kind": "oracle",
+      "process": "vvp",
+      "run": 3,
+      "runtime": "container",
+      "same_kernel": true
+    }
+  ],
+  "pids": 4096,
+  "privileged": false,
+  "receipts": [
+    {
+      "agent_log_tree_B": 3119911,
+      "environment": "tcg",
+      "kind": "oracle",
+      "otq": 0.4669,
+      "profile": "e79a7dc36aa62f5845883956a152a9755607d9f17445fdee790e919dac4a1f48",
+      "quality": 1.0,
+      "reward": 1.0,
+      "rubric": "b7309d2afbadb1490664c8b66879e0b0e480683c3550ec73633bc137f564e7a5",
+      "run": 1,
+      "verifier_log_tree_B": 47530951
+    },
+    {
+      "agent_log_tree_B": 3119911,
+      "environment": "tcg",
+      "kind": "oracle",
+      "otq": 0.5255,
+      "profile": "4e8b3db202c4fb6ea653c49a26ed818ff1017078c9eb7e39f72ec32192a93dc6",
+      "quality": 1.0,
+      "reward": 1.0,
+      "rubric": "0c2e656f2ed72ead887127038dafa46078a2a9c01d0b074e994ebd972639a272",
+      "run": 2,
+      "verifier_log_tree_B": 47530940
+    },
+    {
+      "agent_log_tree_B": 3119911,
+      "environment": "tcg",
+      "kind": "oracle",
+      "otq": 0.5372,
+      "profile": "0047462f8e75cb75d22b58c97e76f6bfc2e5c875bab284050970f73d31576888",
+      "quality": 1.0,
+      "reward": 1.0,
+      "rubric": "3ac8cc9679e868bee7bcd074c8feccbc878d9b4a55b52fcf683db429e0373a38",
+      "run": 3,
+      "verifier_log_tree_B": 47530981
+    },
+    {
+      "agent_log_tree_B": 0,
+      "environment": "tcg",
+      "kind": "noop",
+      "otq": 0.0,
+      "profile": "43d7d7bde91478e7f321fa19b8d36368f808d922c5558a6e8a1114969d21f186",
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "aed1d588ffe95c8af8572a1aeed3fbf0ab70a0b1d9a57b577d10717d4ce578ad",
+      "run": 1,
+      "verifier_log_tree_B": 38796
+    },
+    {
+      "agent_log_tree_B": 0,
+      "environment": "tcg",
+      "kind": "noop",
+      "otq": 0.0,
+      "profile": "9db90e9ef8b4d51e28e42dcf303f33aafecdd8a4e7490d47982d00be19c513dd",
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "e98b49cb765d3b505a964c558428f7b542fb3cb5ea448300d89ecb42521fe60d",
+      "run": 2,
+      "verifier_log_tree_B": 38805
+    },
+    {
+      "agent_log_tree_B": 0,
+      "environment": "tcg",
+      "kind": "noop",
+      "otq": 0.0,
+      "profile": "2290755f0afaa78fcf3c6bd1a6ab8e1c3032d80c17d4718edd8138c1c78682cb",
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "1000bf749140a9529f728d5f7d502a6c573bdba683106df3b01e1ceefc41c2ce",
+      "run": 3,
+      "verifier_log_tree_B": 38808
+    },
+    {
+      "agent_log_tree_B": 3119909,
+      "environment": "native",
+      "kind": "oracle",
+      "otq": 0.5522,
+      "profile": "3d3547ae093a8ccbc5438bf7daa2eeac258ff0570256b4aec56f24662f1be85d",
+      "quality": 1.0,
+      "reward": 1.0,
+      "rubric": "eafa10047853e347d46ae256ad32cecf61350709e85d0d74b01353ed84f54a91",
+      "run": 1,
+      "verifier_log_tree_B": 47530981
+    },
+    {
+      "agent_log_tree_B": 3119909,
+      "environment": "native",
+      "kind": "oracle",
+      "otq": 0.5467,
+      "profile": "dc2178ff0c7cf1a0f26ded5763dc0bdb3cc5b16535c2ad41abf8a699281a9892",
+      "quality": 1.0,
+      "reward": 1.0,
+      "rubric": "7653d54edd29ac4af3363af60b4793527491ff5955627edd16e3fdd924c48d82",
+      "run": 2,
+      "verifier_log_tree_B": 47530981
+    },
+    {
+      "agent_log_tree_B": 3119909,
+      "environment": "native",
+      "kind": "oracle",
+      "otq": 0.5355,
+      "profile": "0dce953bae44bb9a1949e17fdcf13b4203c4d5c13174b72fe7676129052d7442",
+      "quality": 1.0,
+      "reward": 1.0,
+      "rubric": "0286377fbbf551c83c294a9dc40fbff112ec8f065fcbce3eccdf763d09927909",
+      "run": 3,
+      "verifier_log_tree_B": 47530925
+    },
+    {
+      "agent_log_tree_B": 0,
+      "environment": "native",
+      "kind": "noop",
+      "otq": 0.0,
+      "profile": "05102c22ecd62470f8cfe67e0403b13b6687239be506686d13e33de507607cdb",
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "ba19965afd96ce2334aeaf3dc2dfb40314ba096090456f52a49b9adeadf7728a",
+      "run": 1,
+      "verifier_log_tree_B": 38803
+    },
+    {
+      "agent_log_tree_B": 0,
+      "environment": "native",
+      "kind": "noop",
+      "otq": 0.0,
+      "profile": "e07d236a3349d28da78ceb923b43d245669aa9ec5edbcfc882ba8abec5a77701",
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "5698d16d2b2b062cf3375e821ee97dabf13b7e104241b3f5c67af60b294df828",
+      "run": 2,
+      "verifier_log_tree_B": 38805
+    },
+    {
+      "agent_log_tree_B": 0,
+      "environment": "native",
+      "kind": "noop",
+      "otq": 0.0,
+      "profile": "e3ce1c0f3f4932fb111f5191ea992bb0418fa3afa4bf695084cec814b228e09f",
+      "quality": 0.0,
+      "reward": 0.0,
+      "rubric": "9328e82a4c9991868b8ff093e3c3304327466be1785138ac504b538b1348d1b5",
+      "run": 3,
+      "verifier_log_tree_B": 38800
+    }
+  ],
+  "storage_limit_B": 32212254720,
+  "verified_trials": 12,
+  "written_file_sizes": {
+    "native1": {
+      "cts.odb": 2096629,
+      "gates.v": 47531,
+      "place.odb": 2092611,
+      "route.def": 450124,
+      "route.gds": 815536,
+      "route.odb": 2608628,
+      "rtl.vvp": 24181,
+      "save.tar": 2662400,
+      "sta.log": 4038
+    },
+    "native2": {
+      "cts.odb": 2096629,
+      "gates.v": 47531,
+      "place.odb": 2092611,
+      "route.def": 450124,
+      "route.gds": 815536,
+      "route.odb": 2608628,
+      "rtl.vvp": 24181,
+      "save.tar": 2662400,
+      "sta.log": 4038
+    },
+    "native3": {
+      "cts.odb": 2096629,
+      "gates.v": 47531,
+      "place.odb": 2092611,
+      "route.def": 450124,
+      "route.gds": 815536,
+      "route.odb": 2608628,
+      "rtl.vvp": 24181,
+      "save.tar": 2662400,
+      "sta.log": 4038
+    },
+    "tcg1": {
+      "cts.odb": 2096629,
+      "gates.v": 47531,
+      "place.odb": 2092611,
+      "route.def": 450124,
+      "route.gds": 815536,
+      "route.odb": 2608628,
+      "rtl.vvp": 24181,
+      "save.tar": 2662400,
+      "sta.log": 4038
+    },
+    "tcg2": {
+      "cts.odb": 2096629,
+      "gates.v": 47531,
+      "place.odb": 2092611,
+      "route.def": 450124,
+      "route.gds": 815536,
+      "route.odb": 2608628,
+      "rtl.vvp": 24181,
+      "save.tar": 2662400,
+      "sta.log": 4038
+    },
+    "tcg3": {
+      "cts.odb": 2096629,
+      "gates.v": 47531,
+      "place.odb": 2092611,
+      "route.def": 450124,
+      "route.gds": 815536,
+      "route.odb": 2608628,
+      "rtl.vvp": 24181,
+      "save.tar": 2662400,
+      "sta.log": 4038
+    }
+  }
+}

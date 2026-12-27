@@ -1,0 +1,20 @@
+{
+  "clock": "propagated",
+  "def_sha256": "bbead20b667ae4e0d9a537476b212d979c737bc07d9ba8a411004896e3d94674",
+  "gds_sha256": "85b84bc8e52740606aaac21556cadd399be760b196b2423645824dfe12521d7a",
+  "instances": 976,
+  "number": 218,
+  "observations": [
+    "worst slack max -3.30842",
+    "worst slack min 0.02701"
+  ],
+  "odb_sha256": "b1b5f10fb76dad6e9e9cf2689e4972263f0bf9914ba4b202059e82439c371bb0",
+  "official": false,
+  "slack_ns": {
+    "max": -3.30842,
+    "min": 0.02701
+  },
+  "spef_nets": 512,
+  "spef_sha256": "4dcbadbcfad84a5ad3a54497e3a2b82cab03e581b8828f7870b6bb4909a1e50c",
+  "total_s": 8.2153959274292
+}

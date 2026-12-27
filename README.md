@@ -4,6 +4,12 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docke
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## 研究基线 · Phase 1.3、1.3A 与 1.3B
+
+[Phase 1.3](docs/PHASE1_3.md) 与 [Phase 1.3B](PHASE1_3B.md) 中的真实 CO55 GCD B 成绩来自**同一次 QEMU TCG 探索**（`p1v2-gcd-CO55-r1-B`）。前者记录计量与官方验收，后者独立核对交付版本并在原生 Docker0 上恢复副本。本段 196 笔模型请求、218 次工具调用和 2 个检查点只计一次。计入历史后累计 418 笔请求和 503 次工具调用。
+
+[Phase 1.3A](native_gcd/REPORT.md) 只做环境校准与性能测量。Phase 1.3B 的原生客户端演练使用本地模拟网关。两项原生验证的真实模型请求均为 0。冻结排期仍为 96 个槽位、48 组配对，当前有效正式配对为 0。研究基线尚未启动 Phase 1.4 付费实验。
+
 ## Phase 1.3 进度 · 2026-12-27 UTC
 
 **CO55 GCD B 的独立探索已完成交付。** 终稿通过 13 组功能检查和 15 组物理检查，DRC 为 0，器件级 LVS 通过。建立裕量为 −3.30842 ns，未满足 1.10 ns 的目标周期。终稿质量分为 0.318515，OTQ 为 0.0805，未达到 1.01 的任务门槛。原正式成绩保持不变。
@@ -13,6 +19,31 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docke
 [验收结果与 OTQ 解释](docs/PHASE1_3.md) · [脱敏数据](docs/phase1_3/summary.json) · [计量、断点与防重发代码](phase1_4models/co55_metered/) · [离线复算](check_phase13.py)
 
 在仓库根目录运行 `python3 -B check_phase13.py`，可核对历史累计量、费用估算、时序读数、终稿分与 OTQ。无需模型账户或 EDA 环境。
+
+## Phase 1.3A · 原生 DinD 迁移验证
+
+[对比报告](native_gcd/REPORT.md) · [三轮计时和资源记录](native_gcd/TIMINGS.md) · [复现步骤](native_gcd/README.md) · [原始计时事件](native_gcd/measurements/)
+
+这条支线使用 GCD 官方参考解、空交付和独立工具测量，比较 QEMU TCG 与 Docker0 原生执行。B 快照仅用副本做工具恢复。校准不改变下方正式实验记录。
+
+## Phase 1.3B · 原生交付与 GCD B 终稿
+
+**原生无计费演练通过，真实 B 交付了合格终稿。** 原生端独立恢复并核对了 8 个工作点，真实模型请求为 0。原有 QEMU TCG 会话完成两个合格检查点，终稿质量分 0.318515，OTQ 0.0805，未达到 1.01 的任务门槛。本段为单独探索，不计入历史 A/B 成绩。
+
+[进展与判分报告](PHASE1_3B.md) · [脱敏数据](phase13b/measurements/) · [离线复核与接入脚本](phase13b/README.md)
+
+```bash
+python3 -B phase13b/check_series.py
+python3 -B phase13b/check_progress.py
+```
+
+## 独立验证支线 · IC-Atlas GCD 规格权限
+
+两台 CPU 实例在历史镜像和禁用缓存重建的镜像中均复现了同一故障。官方自检通过时，UID 2000 仍无法读取三份规格。仅把 `/app/spec` 目录从 `0644` 改为 `0555`，三份文件便全部可读且哈希匹配。两种修复方式均通过了 RTL、门级仿真和初始平面规划回读。这项离线验证独立于下方 A/B 排期，未调用受测模型，也未产生官方得分。
+
+[验证报告与复跑步骤](docker0_check/README.md) · [单行修复](docker0_check/spec_fix.patch) · [自写设计与测试台](docker0_check/atlas_gcd_integration/design) · [脱敏快照](docker0_check/snapshot)
+
+在仓库根目录执行 `python3 -B docker0_check/compare.py` 即可核对已发布结果。
 
 ## Phase 1.2 历史快照 · 2026-12-26 UTC
 

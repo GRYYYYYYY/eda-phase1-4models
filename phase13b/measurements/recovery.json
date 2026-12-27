@@ -1,0 +1,621 @@
+[
+  {
+    "checked_members": 161,
+    "cleanup_s": 0.6317591667175293,
+    "container_s": 1.4973433017730713,
+    "counts": {
+      "gds": 3,
+      "odb": 7
+    },
+    "files_unchanged": true,
+    "host_prepare_s": 4.891369342803955,
+    "main": [
+      {
+        "instances": 620,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 620"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 620"
+          ]
+        },
+        "path": "app/out/2_place.odb",
+        "sha256": "24f87d3d4b52291d3a1e87fc4cc75910d5e44e52c8bb07a15e9107d1eb89d28f",
+        "top": "gcd",
+        "wall_s": 2.298818826675415
+      },
+      {
+        "instances": 620,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 620"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 620"
+          ]
+        },
+        "path": "app/out/3_grt.odb",
+        "sha256": "d7b233c76645d011fc806b291c2bcd13d5ea52a6953c59efd0d45ee21b46ea7d",
+        "top": "gcd",
+        "wall_s": 2.3389575481414795
+      }
+    ],
+    "number": 134,
+    "restore_s": 0.9859390258789062,
+    "security": {
+      "cpus": 16,
+      "has_host_binds": false,
+      "ipc": "private",
+      "memory_B": 25769803776,
+      "network": "none",
+      "pids": 4096,
+      "privileged": false,
+      "write_pool_B": 32212254720
+    },
+    "tools_s": 23.79669189453125,
+    "total_s": 31.80310368537903
+  },
+  {
+    "checked_members": 234,
+    "cleanup_s": 0.6242861747741699,
+    "container_s": 1.588531732559204,
+    "counts": {
+      "gds": 3,
+      "odb": 18
+    },
+    "files_unchanged": true,
+    "host_prepare_s": 10.08508014678955,
+    "main": [
+      {
+        "instances": 620,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 620"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 620"
+          ]
+        },
+        "path": "app/out/2_place.odb",
+        "sha256": "24f87d3d4b52291d3a1e87fc4cc75910d5e44e52c8bb07a15e9107d1eb89d28f",
+        "top": "gcd",
+        "wall_s": 2.556577682495117
+      },
+      {
+        "instances": 620,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 620"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 620"
+          ]
+        },
+        "path": "app/out/3_grt.odb",
+        "sha256": "d7b233c76645d011fc806b291c2bcd13d5ea52a6953c59efd0d45ee21b46ea7d",
+        "top": "gcd",
+        "wall_s": 2.3567841053009033
+      }
+    ],
+    "number": 165,
+    "restore_s": 1.031341314315796,
+    "security": {
+      "cpus": 16,
+      "has_host_binds": false,
+      "ipc": "private",
+      "memory_B": 25769803776,
+      "network": "none",
+      "pids": 4096,
+      "privileged": false,
+      "write_pool_B": 32212254720
+    },
+    "tools_s": 50.19958543777466,
+    "total_s": 63.52882623672485
+  },
+  {
+    "checked_members": 245,
+    "cleanup_s": 0.6788132190704346,
+    "container_s": 1.6292076110839844,
+    "counts": {
+      "gds": 3,
+      "odb": 18
+    },
+    "files_unchanged": true,
+    "host_prepare_s": 8.873502492904663,
+    "main": [
+      {
+        "instances": 533,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 533"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 533"
+          ]
+        },
+        "path": "app/out/2_place.odb",
+        "sha256": "3d6ed0e16c535857f73be9a67ca7514da3cdc5cba8b15b6e5a455319257f1867",
+        "top": "gcd",
+        "wall_s": 2.3837780952453613
+      },
+      {
+        "instances": 534,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 534"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 534"
+          ]
+        },
+        "path": "app/out/3_grt.odb",
+        "sha256": "b0703890094f07eed2bd6312371dd25284280fff0e67e99a4836eb1bb6f7b80f",
+        "top": "gcd",
+        "wall_s": 2.2539520263671875
+      }
+    ],
+    "number": 173,
+    "restore_s": 1.0442099571228027,
+    "security": {
+      "cpus": 16,
+      "has_host_binds": false,
+      "ipc": "private",
+      "memory_B": 25769803776,
+      "network": "none",
+      "pids": 4096,
+      "privileged": false,
+      "write_pool_B": 32212254720
+    },
+    "tools_s": 50.42606711387634,
+    "total_s": 62.6518030166626
+  },
+  {
+    "checked_members": 249,
+    "cleanup_s": 0.5683948993682861,
+    "container_s": 1.585294485092163,
+    "counts": {
+      "gds": 3,
+      "odb": 21
+    },
+    "files_unchanged": true,
+    "host_prepare_s": 9.34590482711792,
+    "main": [
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/2_place.odb",
+        "sha256": "b7e469aa73a81b471c9cdc1291a4279cefa8fb9cddfc3fe7e9cf68f0542a58a3",
+        "top": "gcd",
+        "wall_s": 2.406163215637207
+      },
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/3_grt.odb",
+        "sha256": "c00827fe6e1c1d11d64773cc952bbdf707dcc0df0b2579e52cc2b658867bd84c",
+        "top": "gcd",
+        "wall_s": 2.243306875228882
+      },
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/4_route.odb",
+        "sha256": "ceb5f277b4c3e93feb431070e3bf12d2f5fc0470bdbe06f07fa76f0f95912670",
+        "top": "gcd",
+        "wall_s": 2.544318437576294
+      }
+    ],
+    "number": 178,
+    "restore_s": 1.1885321140289307,
+    "security": {
+      "cpus": 16,
+      "has_host_binds": false,
+      "ipc": "private",
+      "memory_B": 25769803776,
+      "network": "none",
+      "pids": 4096,
+      "privileged": false,
+      "write_pool_B": 32212254720
+    },
+    "tools_s": 58.039952993392944,
+    "total_s": 70.7280797958374
+  },
+  {
+    "checked_members": 259,
+    "cleanup_s": 0.7002034187316895,
+    "container_s": 1.8203718662261963,
+    "counts": {
+      "gds": 4,
+      "odb": 22
+    },
+    "files_unchanged": true,
+    "host_prepare_s": 5.465523719787598,
+    "main": [
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/2_place.odb",
+        "sha256": "b7e469aa73a81b471c9cdc1291a4279cefa8fb9cddfc3fe7e9cf68f0542a58a3",
+        "top": "gcd",
+        "wall_s": 2.3611419200897217
+      },
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/3_grt.odb",
+        "sha256": "c00827fe6e1c1d11d64773cc952bbdf707dcc0df0b2579e52cc2b658867bd84c",
+        "top": "gcd",
+        "wall_s": 2.2657012939453125
+      },
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/4_route.odb",
+        "sha256": "ceb5f277b4c3e93feb431070e3bf12d2f5fc0470bdbe06f07fa76f0f95912670",
+        "top": "gcd",
+        "wall_s": 2.4153571128845215
+      },
+      {
+        "cells": 69,
+        "path": "app/out/6_final.gds",
+        "sha256": "0503886fb1beca9bd81719c9d3afa29b42979535946c4c7f95633bc20716a6de",
+        "top": "gcd",
+        "wall_s": 2.153407335281372
+      },
+      {
+        "instances": 1043,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 1043"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 1043"
+          ]
+        },
+        "path": "app/out/6_final.odb",
+        "sha256": "96376073dc85844e142c4516a49f456620eceddfa7a6b7819ad4ff550d50505e",
+        "top": "gcd",
+        "wall_s": 2.576728343963623
+      }
+    ],
+    "number": 182,
+    "restore_s": 1.3358161449432373,
+    "security": {
+      "cpus": 16,
+      "has_host_binds": false,
+      "ipc": "private",
+      "memory_B": 25769803776,
+      "network": "none",
+      "pids": 4096,
+      "privileged": false,
+      "write_pool_B": 32212254720
+    },
+    "tools_s": 64.4469141960144,
+    "total_s": 73.76883053779602
+  },
+  {
+    "checked_members": 302,
+    "cleanup_s": 0.7084300518035889,
+    "container_s": 1.729661464691162,
+    "counts": {
+      "gds": 7,
+      "odb": 27
+    },
+    "files_unchanged": true,
+    "host_prepare_s": 12.687527418136597,
+    "main": [
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/2_place.odb",
+        "sha256": "b7e469aa73a81b471c9cdc1291a4279cefa8fb9cddfc3fe7e9cf68f0542a58a3",
+        "top": "gcd",
+        "wall_s": 2.4129745960235596
+      },
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/3_grt.odb",
+        "sha256": "c00827fe6e1c1d11d64773cc952bbdf707dcc0df0b2579e52cc2b658867bd84c",
+        "top": "gcd",
+        "wall_s": 2.387448310852051
+      },
+      {
+        "instances": 549,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 549"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 549"
+          ]
+        },
+        "path": "app/out/4_route.odb",
+        "sha256": "ceb5f277b4c3e93feb431070e3bf12d2f5fc0470bdbe06f07fa76f0f95912670",
+        "top": "gcd",
+        "wall_s": 2.3472251892089844
+      },
+      {
+        "cells": 69,
+        "path": "app/out/6_final.gds",
+        "sha256": "0503886fb1beca9bd81719c9d3afa29b42979535946c4c7f95633bc20716a6de",
+        "top": "gcd",
+        "wall_s": 2.2047884464263916
+      },
+      {
+        "instances": 1043,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 1043"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 1043"
+          ]
+        },
+        "path": "app/out/6_final.odb",
+        "sha256": "96376073dc85844e142c4516a49f456620eceddfa7a6b7819ad4ff550d50505e",
+        "top": "gcd",
+        "wall_s": 2.325348377227783
+      }
+    ],
+    "number": 210,
+    "restore_s": 1.2564060688018799,
+    "security": {
+      "cpus": 16,
+      "has_host_binds": false,
+      "ipc": "private",
+      "memory_B": 25769803776,
+      "network": "none",
+      "pids": 4096,
+      "privileged": false,
+      "write_pool_B": 32212254720
+    },
+    "tools_s": 81.69796109199524,
+    "total_s": 98.0799868106842
+  },
+  {
+    "checked_members": 314,
+    "cleanup_s": 0.6215648651123047,
+    "container_s": 1.6655831336975098,
+    "counts": {
+      "gds": 8,
+      "odb": 27
+    },
+    "files_unchanged": true,
+    "host_prepare_s": 5.65560245513916,
+    "main": [
+      {
+        "instances": 544,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 544"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 544"
+          ]
+        },
+        "path": "app/out/2_place.odb",
+        "sha256": "3003ea7cc269c8f1e18e1997a015e3c01cf1b339f169b6e7b913fb3586652236",
+        "top": "gcd",
+        "wall_s": 2.2873353958129883
+      },
+      {
+        "instances": 544,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 544"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 544"
+          ]
+        },
+        "path": "app/out/3_grt.odb",
+        "sha256": "88457359336b53e354c41abf31db62e2630390c182eedfbbb391e3a2dd157a21",
+        "top": "gcd",
+        "wall_s": 2.3100295066833496
+      },
+      {
+        "instances": 544,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 544"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 544"
+          ]
+        },
+        "path": "app/out/4_route.odb",
+        "sha256": "a5068b982ae84891c4fd4006b0b2730916b1f58882115c8e3ad9b8e9d39e3f2e",
+        "top": "gcd",
+        "wall_s": 2.2396485805511475
+      },
+      {
+        "cells": 67,
+        "path": "app/out/6_final.gds",
+        "sha256": "e1ba08318205d3e90a8a81ce628d878b7dd4ffcce71cffa2a819cd2a3c95dcdb",
+        "top": "gcd",
+        "wall_s": 2.1288135051727295
+      },
+      {
+        "instances": 976,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 976"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 976"
+          ]
+        },
+        "path": "app/out/6_final.odb",
+        "sha256": "b1b5f10fb76dad6e9e9cf2689e4972263f0bf9914ba4b202059e82439c371bb0",
+        "top": "gcd",
+        "wall_s": 2.37934947013855
+      }
+    ],
+    "number": 214,
+    "restore_s": 1.1511943340301514,
+    "security": {
+      "cpus": 16,
+      "has_host_binds": false,
+      "ipc": "private",
+      "memory_B": 25769803776,
+      "network": "none",
+      "pids": 4096,
+      "privileged": false,
+      "write_pool_B": 32212254720
+    },
+    "tools_s": 83.72163820266724,
+    "total_s": 92.81558394432068
+  },
+  {
+    "checked_members": 322,
+    "cleanup_s": 0.6215522289276123,
+    "container_s": 1.6344614028930664,
+    "counts": {
+      "gds": 9,
+      "odb": 27
+    },
+    "files_unchanged": true,
+    "host_prepare_s": 6.155161142349243,
+    "main": [
+      {
+        "instances": 544,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 544"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 544"
+          ]
+        },
+        "path": "app/out/2_place.odb",
+        "sha256": "3003ea7cc269c8f1e18e1997a015e3c01cf1b339f169b6e7b913fb3586652236",
+        "top": "gcd",
+        "wall_s": 2.3998026847839355
+      },
+      {
+        "instances": 544,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 544"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 544"
+          ]
+        },
+        "path": "app/out/3_grt.odb",
+        "sha256": "88457359336b53e354c41abf31db62e2630390c182eedfbbb391e3a2dd157a21",
+        "top": "gcd",
+        "wall_s": 2.335618257522583
+      },
+      {
+        "instances": 544,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 544"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 544"
+          ]
+        },
+        "path": "app/out/4_route.odb",
+        "sha256": "a5068b982ae84891c4fd4006b0b2730916b1f58882115c8e3ad9b8e9d39e3f2e",
+        "top": "gcd",
+        "wall_s": 2.2029004096984863
+      },
+      {
+        "cells": 67,
+        "path": "app/out/6_final.gds",
+        "sha256": "85b84bc8e52740606aaac21556cadd399be760b196b2423645824dfe12521d7a",
+        "top": "gcd",
+        "wall_s": 2.114811658859253
+      },
+      {
+        "instances": 976,
+        "observations": {
+          "python": [
+            "PY_ODB_OK gcd 976"
+          ],
+          "tcl": [
+            "TCL_ODB_OK gcd 976"
+          ]
+        },
+        "path": "app/out/6_final.odb",
+        "sha256": "b1b5f10fb76dad6e9e9cf2689e4972263f0bf9914ba4b202059e82439c371bb0",
+        "top": "gcd",
+        "wall_s": 2.4378342628479004
+      }
+    ],
+    "number": 218,
+    "restore_s": 1.265915870666504,
+    "security": {
+      "cpus": 16,
+      "has_host_binds": false,
+      "ipc": "private",
+      "memory_B": 25769803776,
+      "network": "none",
+      "pids": 4096,
+      "privileged": false,
+      "write_pool_B": 32212254720
+    },
+    "tools_s": 85.94246935844421,
+    "total_s": 95.6195604801178
+  }
+]

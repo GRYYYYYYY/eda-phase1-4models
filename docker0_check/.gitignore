@@ -1,0 +1,7 @@
+/params.json
+/out/
+/runs/
+/atlas_gcd_integration/runs/
+*.lock
+*.exit
+*.sha

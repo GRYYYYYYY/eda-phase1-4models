@@ -1,0 +1,9 @@
+set stage place
+source flow/common.tcl
+estimate_parasitics -placement
+clock_tree_synthesis -root_buf sky130_fd_sc_hd__clkbuf_8 -buf_list {sky130_fd_sc_hd__clkbuf_2 sky130_fd_sc_hd__clkbuf_4 sky130_fd_sc_hd__clkbuf_8}
+global_connect
+detailed_placement
+check_placement
+report_cts
+write_db out/probe/cts.odb

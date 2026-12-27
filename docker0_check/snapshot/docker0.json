@@ -1,0 +1,222 @@
+{
+  "docker": "28.5.2",
+  "base": "sha256:05eec13a76cd648c255b369b7886cdf9b6a71e0afda8f48d4dab3b5e8b104045",
+  "cached_steps": [
+    "FROM"
+  ],
+  "spec_copy_executed": true,
+  "images": {
+    "archived": "sha256:508158c3654047476fa4f791802e2d9989494ad5d611b5aceedad6e180a04943",
+    "rebuilt": "sha256:fcb48fba4e636fa574ec69d73fb77bc6583383a885eb283c30664ee319e08cb7"
+  },
+  "checks": {
+    "archived/original": {
+      "uid": 2000,
+      "owner": 0,
+      "mode": "0o644",
+      "searchable": false,
+      "writable": false,
+      "spec_names": true,
+      "workdir_write": true,
+      "hidden_denied": true,
+      "official_selfcheck": true,
+      "files": {
+        "functional.md": {
+          "read": false,
+          "reason": "EACCES"
+        },
+        "interface.md": {
+          "read": false,
+          "reason": "EACCES"
+        },
+        "ir_supply.json": {
+          "read": false,
+          "reason": "EACCES"
+        }
+      },
+      "toolchain": {
+        "openroad": {
+          "bare": false,
+          "after_env": true,
+          "version_runs": true
+        },
+        "yosys": {
+          "bare": true,
+          "after_env": true,
+          "version_runs": true
+        },
+        "iverilog": {
+          "bare": true,
+          "after_env": true
+        },
+        "vvp": {
+          "bare": true,
+          "after_env": true
+        },
+        "klayout": {
+          "bare": true,
+          "after_env": true
+        }
+      }
+    },
+    "archived/directory_0555": {
+      "uid": 2000,
+      "owner": 0,
+      "mode": "0o555",
+      "searchable": true,
+      "writable": false,
+      "spec_names": true,
+      "workdir_write": true,
+      "hidden_denied": true,
+      "official_selfcheck": true,
+      "files": {
+        "functional.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "interface.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "ir_supply.json": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        }
+      },
+      "toolchain": {
+        "openroad": {
+          "bare": false,
+          "after_env": true,
+          "version_runs": true
+        },
+        "yosys": {
+          "bare": true,
+          "after_env": true,
+          "version_runs": true
+        },
+        "iverilog": {
+          "bare": true,
+          "after_env": true
+        },
+        "vvp": {
+          "bare": true,
+          "after_env": true
+        },
+        "klayout": {
+          "bare": true,
+          "after_env": true
+        }
+      }
+    },
+    "rebuilt/original": {
+      "uid": 2000,
+      "owner": 0,
+      "mode": "0o644",
+      "searchable": false,
+      "writable": false,
+      "spec_names": true,
+      "workdir_write": true,
+      "hidden_denied": true,
+      "official_selfcheck": true,
+      "files": {
+        "functional.md": {
+          "read": false,
+          "reason": "EACCES"
+        },
+        "interface.md": {
+          "read": false,
+          "reason": "EACCES"
+        },
+        "ir_supply.json": {
+          "read": false,
+          "reason": "EACCES"
+        }
+      },
+      "toolchain": {
+        "openroad": {
+          "bare": false,
+          "after_env": true,
+          "version_runs": true
+        },
+        "yosys": {
+          "bare": true,
+          "after_env": true,
+          "version_runs": true
+        },
+        "iverilog": {
+          "bare": true,
+          "after_env": true
+        },
+        "vvp": {
+          "bare": true,
+          "after_env": true
+        },
+        "klayout": {
+          "bare": true,
+          "after_env": true
+        }
+      }
+    },
+    "rebuilt/directory_0555": {
+      "uid": 2000,
+      "owner": 0,
+      "mode": "0o555",
+      "searchable": true,
+      "writable": false,
+      "spec_names": true,
+      "workdir_write": true,
+      "hidden_denied": true,
+      "official_selfcheck": true,
+      "files": {
+        "functional.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "interface.md": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        },
+        "ir_supply.json": {
+          "read": true,
+          "sha_match": true,
+          "mode": "0o644",
+          "writable": false
+        }
+      },
+      "toolchain": {
+        "openroad": {
+          "bare": false,
+          "after_env": true,
+          "version_runs": true
+        },
+        "yosys": {
+          "bare": true,
+          "after_env": true,
+          "version_runs": true
+        },
+        "iverilog": {
+          "bare": true,
+          "after_env": true
+        },
+        "vvp": {
+          "bare": true,
+          "after_env": true
+        },
+        "klayout": {
+          "bare": true,
+          "after_env": true
+        }
+      }
+    }
+  }
+}
