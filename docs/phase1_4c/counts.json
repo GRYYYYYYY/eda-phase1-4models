@@ -1,0 +1,22 @@
+{
+  "primary": {
+    "cli": 186,
+    "boundaries": 20,
+    "component": 13,
+    "backpressure": 1,
+    "neutral": 1,
+    "harbor": 4
+  },
+  "primary_total": 225,
+  "all_mock_total": 283,
+  "real_new": 0,
+  "real_pending": 0,
+  "duplicate_upstream_decisions": 0,
+  "duplicate_executions": 0,
+  "false_successes": 0,
+  "cli_matrix_tools": 150,
+  "cli_matrix_intentionally_unresolved": 15,
+  "cli_matrix_confirmed_finals": 11,
+  "harbor_tools": 2,
+  "diagnostic_total": 58
+}

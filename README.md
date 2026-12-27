@@ -4,6 +4,14 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docke
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## Phase 1.4C · 原生 Docker0 离线传输修复
+
+本轮使用打包的 Claude Code 和本地模拟供应商，新增真实请求为 0。候选网关按原始字节接收最多 4 MiB 的请求，等待完整响应期间发送 SSE 保活注释。6 个长等待对照均完成工具往返。两臂回环验收不计入模型成绩，正式有效配对仍为 0。
+
+[公开报告](docs/PHASE1_4C.md) · [场景汇总](docs/phase1_4c/scenarios.csv) · [边界实测](docs/phase1_4c/boundaries.csv) · [传输组件](phase14c/) · [离线复算](check_phase14c.py)
+
+在仓库根目录运行 `python3 -B check_phase14c.py` 和 `python3 -B -m unittest -v phase14c.test_transport`。
+
 ## Phase 1.4B · 原生 Docker0 首次真实 A/B 尝试
 
 本轮使用 Claude Code 高推理档，串行运行全新 GCD A、B，共 286 笔真实请求。A 完成原会话验收，终稿 Q 和 OTQ 均为 0。B 的最后一笔回执到达前客户端已结束。最新完整工作点的副本经独立验收，终稿 Q 为 0，原会话 OTQ 为 NA。**本轮未形成有效配对**，不能从两个文件的性能差异判断清单效果。

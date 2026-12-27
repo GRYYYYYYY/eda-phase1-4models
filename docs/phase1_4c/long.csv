@@ -1,0 +1,4 @@
+variant,scenario,posts,received,peak_admitted,post_39_bytes,first_refusal,admitted_over_3M
+legacy,long,41,38,2923178,3001908,3001908,0
+candidate,long,47,47,3631748,3001908,NA,9
+candidate,overcap,56,54,4182858,3001908,4261588,16
