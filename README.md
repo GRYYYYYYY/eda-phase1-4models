@@ -1,14 +1,22 @@
 # EDA Phase 1 · Four-model evaluation
 
-IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docker calibration. **The CO55 GCD B exploration delivered a qualified final design. OTQ was 0.0805 against a 1.01 threshold. No valid A/B pair is available yet.**
+IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docker calibration. **Phase 1.4B ran two fresh CO55 GCD sessions. A completed grading. B stopped before delivery of the last response. Only its saved design was graded separately. No valid A/B pair is available.**
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
+
+## Phase 1.4B · 原生 Docker0 首次真实 A/B 尝试
+
+本轮使用 Claude Code 高推理档，串行运行全新 GCD A、B，共 286 笔真实请求。A 完成原会话验收，终稿 Q 和 OTQ 均为 0。B 的最后一笔回执到达前客户端已结束。最新完整工作点的副本经独立验收，终稿 Q 为 0，原会话 OTQ 为 NA。**本轮未形成有效配对**，不能从两个文件的性能差异判断清单效果。
+
+[公开报告](docs/PHASE1_4B.md) · [脱敏比较表](docs/phase1_4b/comparison.csv) · [汇总复算脚本](check_phase14b.py)
+
+在仓库根目录运行 `python3 -B check_phase14b.py`。本轮与下文记载的历史 B 探索分开核算。
 
 ## 研究基线 · Phase 1.3、1.3A 与 1.3B
 
 [Phase 1.3](docs/PHASE1_3.md) 与 [Phase 1.3B](PHASE1_3B.md) 中的真实 CO55 GCD B 成绩来自**同一次 QEMU TCG 探索**（`p1v2-gcd-CO55-r1-B`）。前者记录计量与官方验收，后者独立核对交付版本并在原生 Docker0 上恢复副本。本段 196 笔模型请求、218 次工具调用和 2 个检查点只计一次。计入历史后累计 418 笔请求和 503 次工具调用。
 
-[Phase 1.3A](native_gcd/REPORT.md) 只做环境校准与性能测量。Phase 1.3B 的原生客户端演练使用本地模拟网关。两项原生验证的真实模型请求均为 0。冻结排期仍为 96 个槽位、48 组配对，当前有效正式配对为 0。研究基线尚未启动 Phase 1.4 付费实验。
+[Phase 1.3A](native_gcd/REPORT.md) 只做环境校准与性能测量。Phase 1.3B 的原生客户端演练使用本地模拟网关。两项原生验证的真实模型请求均为 0。冻结排期仍为 96 个槽位、48 组配对，当前有效正式配对为 0。该基线封存时尚未启动 Phase 1.4 付费实验。
 
 ## Phase 1.3 进度 · 2026-12-27 UTC
 
@@ -84,7 +92,7 @@ python3 -B check_public.py
 
 该命令校验清单与数据文件摘要，重新生成 96 个槽位和 48 组 A/B 配对，交叉核对对照记录、终稿字段、历史摘要及模拟工具往返。重新运行上游裁判需要单独准备固定版本的 IC-Atlas 和工具镜像，见[复现步骤](docs/REPRODUCE.md)。
 
-## 正式实验排期
+## 正式实验排期与历史快照
 
 | 受测系统 | 客户端 | 候选请求 ID |
 |---|---|---|
@@ -97,7 +105,7 @@ python3 -B check_public.py
 
 - 4 个设计 × 4 个系统 × 2 个条件 × 3 次重复，共 96 个槽位。A 使用上游题面，B 只在末尾追加两个换行和[固定检查清单](EDA_Phase1_4Models/prompts/B_appendix.txt)。
 - 每个系统的 12 对中，6 对先 A 后 B，6 对先 B 后 A。首批仅排 GCD 的第一次重复，共 8 个槽位。
-- 真实探针接入通过 1/4，首批已尝试 2/8 槽，完整有效 0/96 槽，有效配对 0/48。现阶段无法估计模型交付率、误报率或 A/B 差异，也没有模型排名。
+- Phase 1.3 基线记录为真实探针接入通过 1/4，首批已尝试 2/8 槽，完整有效 0/96 槽，有效配对 0/48。现阶段无法估计模型交付率、误报率或 A/B 差异，也没有模型排名。
 
 [固定清单](EDA_Phase1_4Models/phase1_96.csv) · [离线快照模型状态](published/models.csv) · [槽位状态](published/runs.csv) · [配对状态](published/paired.csv) · [分组统计](published/groups.csv)
 

@@ -1,0 +1,67 @@
+metric,指标,unit,A,B,B-A
+original_grading_available,原会话有官方成绩,bool,1,0,-1
+standalone_verification,仅用副本验终稿,bool,0,1,1
+final_qualified,终稿合格,bool,0,0,0
+Q,终稿 Q,score,0,0,0
+OTQ,OTQ,score,0,NA,NA
+task_passed,辅助 task_passed,bool,0,NA,NA
+registration_count,计入登记,count,0,NA,NA
+unique_count,去重登记,count,0,NA,NA
+duplicate_count,重复登记,count,0,NA,NA
+qualified_count,合格登记,count,0,NA,NA
+first_cpu_s,首次合格登记 CPU 秒,s,NA,NA,NA
+first_ratio,首次合格登记占 CPU 时间比例,ratio,NA,NA,NA
+official_cpu_s,裁判 CPU 时间轴 H,s,1376.350573,4002.379054,2626.028481
+wall_s,求解墙钟,s,8317.129210234,5542.469637086,-2774.659573148
+setup_closed,建立时序闭合,bool,0,0,0
+wns_ns,建立时序 WNS,ns,-3.64539298,-4.640061355,-0.994668375
+hold_pass,保持检查,bool,0,1,1
+die_area_um2,裸片面积,µm²,7144,7225,81
+chip_area_um2,芯片单元面积,µm²,4220.2976,5280.064,1059.7664
+effcp_ns,有效周期,ns,4.74539298,5.740061355,0.994668375
+perf_ns,平均操作时延,ns,73.309669114,43.989255247,-29.320413867
+benchmark_energy_nj,整负载能量,nJ,2.506763891,1.523296772,-0.983467119
+power_mw,功耗,mW,5.711469334,7.175208535,1.463739201
+drc_count,DRC 数,count,0,0,0
+lvs_pass,器件 LVS,bool,1,0,-1
+functional_pass,功能检查通过,count,13,13,0
+physical_pass,物理检查通过,count,13,10,-3
+received,本地客户端 POST,count,243,49,-194
+gateway_count,网关接收,count,243,49,-194
+refused,本地拒绝,count,6,0,-6
+requests,真实供应商 POST,count,237,49,-188
+writes,完整响应回写,count,237,48,-189
+replays,回执回放,count,0,0,0
+unknown,未决,count,0,0,0
+lost_delivery,完整响应未能回写,count,0,1,1
+requested_not_started,未执行工具 ID,count,0,1,1
+tool_ids,模型工具调用 ID,count,237,50,-187
+executions,工具执行,count,237,49,-188
+workpoints,工作点,count,237,49,-188
+tool_nonzero,非零退出,count,7,2,-5
+tool_answers,上送的工具回复,count,236,49,-187
+tool_client_errors,客户端工具错误标记,count,0,0,0
+tool_detached,调用方提前断开,count,0,0,0
+input_tokens,普通输入,token,478,102,-376
+cache_creation_input_tokens,缓存写入,token,358589,319642,-38947
+cache_read_input_tokens,缓存读取,token,49281182,2950937,-46330245
+output_tokens,输出,token,665256,308841,-356415
+estimated_CNY_low,名义费用低值,CNY,174.693593,58.559397,-116.134196
+estimated_CNY_high,名义费用高值,CNY,182.223962,65.271879,-116.952083
+invoice,可归因逐笔实扣,CNY,NA,NA,NA
+max_request_bytes,最大获准请求,B,2999217,1079592,-1919625
+max_response_tokens,最大单次输出,token,29304,31622,2318
+request_seconds,供应商请求区间并集,s,5589.003359795,3320.483166456,-2268.520193339
+run_seconds,工具执行区间并集,s,1513.342114687,2001.047609568,487.705494881
+backup_seconds,备份确认区间并集,s,838.534077406,153.243618488,-685.290458918
+tool_model_overlap,工具与请求交集,s,0,0,0
+backup_model_overlap,备份与请求交集,s,0,0,0
+union_seconds,三类区间并集含迟到,s,7940.879551888,5474.774394512,-2466.105157376
+after_seal_s,封存后等待回执,s,0,24.162629366,24.162629366
+inside_s,求解期内三类区间并集,s,7940.879551888,5450.611765146,-2490.267786742
+remaining_s,其余求解墙钟,s,376.249658346,91.85787194,-284.391786406
+setup_s,Harbor 环境建立,s,17.782203,18.281974,0.499771
+grading_s,官方验收,s,64.659675,61.775907,-2.883768
+history_grading_s,其中历史评分,s,0.000395775,NA,NA
+trial_s,Harbor 全程,s,8419.481988,5580.544874,-2838.937114
+run_s,单臂运行器耗时,s,8457.065753937,5628.250591755,-2828.815162182
