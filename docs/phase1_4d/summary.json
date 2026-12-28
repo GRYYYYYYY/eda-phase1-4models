@@ -1,0 +1,110 @@
+{
+  "verdict": {
+    "status": "INVALID_PAIR",
+    "valid_pairs": 0,
+    "checklist_effect": null
+  },
+  "mock": {
+    "per_round": {
+      "joint": 80,
+      "component": 13,
+      "boundary": 2,
+      "negative": 12,
+      "deliberately_unresolved": 11
+    },
+    "total": 214,
+    "deliberately_unresolved": 22
+  },
+  "delivery": {
+    "returns": {
+      "MCP_IDLE_1800": 2,
+      "exact": 243,
+      "no_execution": 1,
+      "persisted_preview": 1
+    },
+    "local_after_hold": 7,
+    "local_identity": 4,
+    "local_meter": 3,
+    "local_repeat_raw": 1,
+    "local_max_bytes": 2908887,
+    "paid_heartbeats": 589,
+    "late_paid_receipts": 0,
+    "duplicate": 0,
+    "requested_tools": 247
+  },
+  "transport": {
+    "intent_to_capture": 197.53634810447693,
+    "upstream_body_gap": 15.9283018669812,
+    "upstream_event_gap": 163.10178919800092,
+    "max_comment_gap": 12.226067543029785
+  },
+  "usage": {
+    "decisions": 247,
+    "base": 498,
+    "write_5m": 1428175,
+    "write_1h": 0,
+    "read": 48896266,
+    "output": 713672,
+    "thinking_in_output": 608964,
+    "low_micro": 218369011,
+    "high_micro": 248360686,
+    "cache_read_mod_5_counts": [
+      61,
+      45,
+      51,
+      41,
+      49
+    ]
+  },
+  "after_first_loss": {
+    "decisions": 111,
+    "base": 222,
+    "write_5m": 692873,
+    "write_1h": 0,
+    "read": 31413703,
+    "output": 252203,
+    "thinking_in_output": 214478,
+    "low_micro": 103544416,
+    "high_micro": 118094749,
+    "cache_read_mod_5_counts": [
+      25,
+      22,
+      24,
+      17,
+      23
+    ]
+  },
+  "context": {
+    "largest_context": 347054,
+    "max_context_with_reserve": 379822,
+    "max_output": 25503
+  },
+  "mcp": [
+    {
+      "decision": 136,
+      "next_decision": 137,
+      "idle_to_error_post_s": 1799.995549,
+      "wrapper_code": 0,
+      "return_after_next_intent_s": 69.148392,
+      "point_after_next_intent_s": 76.246259
+    },
+    {
+      "decision": 246,
+      "next_decision": 247,
+      "idle_to_error_post_s": 1799.975627,
+      "wrapper_code": 125,
+      "return_after_next_intent_s": 43927.896093,
+      "point_after_next_intent_s": null
+    }
+  ],
+  "backup_failures": 6,
+  "signoff": {
+    "functional_cases_passed": 115,
+    "physical_failures": 4,
+    "pg_violations": {
+      "CROSS_NET_SHORT": 2,
+      "UNCONNECTED_PG_TERMINAL": 1288
+    },
+    "cpu_ns": 49989859532000
+  }
+}
