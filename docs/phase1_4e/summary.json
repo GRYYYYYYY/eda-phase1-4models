@@ -1,0 +1,193 @@
+{
+  "base": "f337ae8e1b2c733796aa09b678ca9b7975ac3cda",
+  "valid_pairs": 0,
+  "training": false,
+  "new_provider_requests": 0,
+  "evaluation_CNY": 0,
+  "codex_usage": null,
+  "calibration": {
+    "R1": {
+      "oracle": {
+        "Q": 1.0,
+        "OTQ": 0.5609,
+        "cpu_ns": 1657959000,
+        "first_cpu_ns": 727949000,
+        "final_qualified": true,
+        "history": 1,
+        "task_passed": false
+      },
+      "noop": {
+        "Q": 0.0,
+        "OTQ": 0.0,
+        "cpu_ns": 242622000,
+        "first_cpu_ns": null,
+        "final_qualified": false,
+        "history": 0,
+        "task_passed": false
+      }
+    },
+    "R2": {
+      "oracle": {
+        "Q": 1.0,
+        "OTQ": 0.5276,
+        "cpu_ns": 1605874000,
+        "first_cpu_ns": 758536000,
+        "final_qualified": true,
+        "history": 1,
+        "task_passed": false
+      },
+      "noop": {
+        "Q": 0.0,
+        "OTQ": 0.0,
+        "cpu_ns": 234677000,
+        "first_cpu_ns": null,
+        "final_qualified": false,
+        "history": 0,
+        "task_passed": false
+      }
+    }
+  },
+  "simulation": {
+    "R1": {
+      "wall_s": 61.018389,
+      "falling_edges": 35000000,
+      "state": "000000",
+      "ready": 0,
+      "valid": 1,
+      "operations": 0
+    },
+    "R2": {
+      "wall_s": 61.01806,
+      "falling_edges": 35000000,
+      "state": "000000",
+      "ready": 0,
+      "valid": 1,
+      "operations": 0
+    }
+  },
+  "review": {
+    "R1": {
+      "frozen": "b457044d0e865ef05bb59ae214e48f86d64ca0993f33e62542a57e62b02f98af",
+      "verdict": "BLOCKED"
+    },
+    "R2": {
+      "frozen": "a750818ee77ecc776f11f1e2216c7c4628dbbaa2081ca02bf2f4b2134acf1b69",
+      "verdict": "OFFLINE_RECORDS_COMPLETE",
+      "review_digest": "25b248476b74e0330d638f7ea89ddd53aef453bdfd979bac1e3f9625abc8100f"
+    }
+  },
+  "long": {
+    "R1": {
+      "tool_s": 1871.689867,
+      "backup_s": 3.297563,
+      "notifications": 62,
+      "last_s": 1861.952902,
+      "next_bytes": 11002,
+      "visible": 1,
+      "exit": 0
+    },
+    "R2": {
+      "tool_s": 1871.834299,
+      "backup_s": 3.711426,
+      "notifications": 62,
+      "last_s": 1862.486538,
+      "next_bytes": 11002,
+      "visible": 1,
+      "exit": 0
+    }
+  },
+  "history": {
+    "earliest_reject": 137,
+    "strict_isolated_rejects": [
+      137,
+      151,
+      247
+    ],
+    "relative_s": {
+      "backup_attempts": [
+        43928.038891,
+        43930.396578,
+        43938.142083,
+        43946.541737,
+        43962.841489,
+        43993.231872
+      ],
+      "bridge": [
+        1819.99123
+      ],
+      "client": [
+        1819.889707,
+        1819.962988
+      ],
+      "client_timeout": [
+        -1.712984
+      ],
+      "gateway": [
+        7.80587
+      ],
+      "harbor": [
+        43928.910255
+      ],
+      "operator": [
+        172.582741
+      ],
+      "tool246_mcp": [
+        -1801.688612
+      ],
+      "wrapper": [
+        43927.896093
+      ]
+    },
+    "simulation_exit": null,
+    "backup_classes": [
+      "RuntimeError",
+      "RuntimeError",
+      "RuntimeError",
+      "RuntimeError",
+      "RuntimeError",
+      "RuntimeError"
+    ],
+    "running_to_start": "0.092909",
+    "start_to_wrapper": "45729.491796",
+    "intent_to_response_finished_at": "7.644851",
+    "wall_report": 57601.370622447,
+    "tool_sum": 50000.980868816376,
+    "last_complete_seq": 245,
+    "cpu_s": "43924.209260",
+    "sampled_wall_s": "43925.198877",
+    "samples": 21563,
+    "max_gap_s": "3.939564"
+  },
+  "short": {
+    "A": {
+      "bytes_max": 3037378,
+      "delay": 18.019455460016616,
+      "heartbeat": 2,
+      "previews": 1
+    },
+    "B": {
+      "bytes_max": 3038510,
+      "delay": 18.01315264799632,
+      "heartbeat": 2,
+      "previews": 1
+    }
+  },
+  "abort": {
+    "cancel_elapsed": 65.01723021,
+    "invalid_to_reap": 1.210795096005313,
+    "last_tick": 60.06549285497749,
+    "progress": 2,
+    "signals": {
+      "KILL": 1,
+      "TERM": 11
+    }
+  },
+  "agents_s": {
+    "relay": 314.697,
+    "binding": 523.827,
+    "tail": 607.56,
+    "review": 531.277,
+    "review2": 739.537
+  },
+  "relay_sha256": "a8ddc72f3c64fc2496e8817a982af71eb95185772071f9fbbfea36ea213a9bfc"
+}

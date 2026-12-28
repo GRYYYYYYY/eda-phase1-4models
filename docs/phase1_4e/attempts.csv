@@ -1,0 +1,13 @@
+round,rev,profile,arm,receives,refused,intents,mock,confirmed,visible,tools,points,duplicate,pending,final,provider_posts,exits,arm_s
+R1,v1,abort,A,5,4,1,1,1,0,1,0,0,0,0,0,NA,138.19741
+R1,v1,short,A,4,0,4,4,4,3,3,3,0,0,1,0,0/7/0,196.507895
+R1,v1,short,B,4,0,4,4,4,3,3,3,0,0,1,0,0/7/0,195.959463
+R1,v2,abort,A,4,3,1,1,1,0,1,0,0,0,0,0,NA,138.574014
+R1,v2,short,A,4,0,4,4,4,3,3,3,0,0,1,0,0/7/0,198.590941
+R1,v2,short,B,4,0,4,4,4,3,3,3,0,0,1,0,0/7/0,197.074426
+R1,v2,long,A,2,0,2,2,2,1,1,1,0,0,1,0,127,91.729122
+R1,v2-absolute,long,A,2,0,2,2,2,1,1,1,0,0,1,0,0,1962.833961
+R2,session_bound,abort,A,3,2,1,1,1,0,1,0,0,0,0,0,NA,139.926426
+R2,session_bound,short,A,4,0,4,4,4,3,3,3,0,0,1,0,0/7/0,200.67749
+R2,session_bound,short,B,4,0,4,4,4,3,3,3,0,0,1,0,0/7/0,199.344921
+R2,session_bound,long,A,2,0,2,2,2,1,1,1,0,0,1,0,0,1965.158847

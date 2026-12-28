@@ -1,0 +1,13 @@
+group,case,host_wait_s,next_request_s,correct,idle,timeout,notifications,cancel
+matrix2,hard,12.1136,8.0236,False,False,True,8,1
+matrix2,missing,12.0504,12.0701,True,False,False,0,0
+matrix2,progress,12.0595,12.0863,True,False,False,11,0
+matrix2,silent,12.2068,12.2544,True,False,False,0,0
+matrix2,stopped,12.1445,12.1792,True,False,False,3,0
+matrix2,wrong,12.1008,12.1255,True,False,False,12,0
+matrix3,missing,72.1021,60.0255,False,True,True,0,1
+matrix3,progress,72.0976,72.132,True,False,False,71,0
+matrix3,silent,72.0997,60.0272,False,True,True,0,0
+matrix3,stopped,72.0792,72.1078,True,False,False,3,0
+matrix3,wrong,72.1287,60.0092,False,True,True,59,1
+matrix4,stopped,134.1013,90.0165,False,True,True,3,1
