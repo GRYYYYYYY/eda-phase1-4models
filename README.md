@@ -1,8 +1,16 @@
 # EDA Phase 1 · Four-model evaluation
 
-IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docker calibration. **Phase 1.4E passed offline Docker0 validation and independent review. No new provider requests or scored A/B pairs.**
+IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docker calibration. **Phase 1.4F stopped after 239 confirmed requests in A. B did not start. The pair is invalid and both original scores are unavailable.**
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
+
+## Phase 1.4F · 原生 Docker0 真实 GCD 实验
+
+**有效配对 0/1。** A 的第 41 次工具调用达到 5,400 秒上限，清组并回传超时后，原会话继续执行了 208 次工具。网关在第 240 个客户端请求中发现工具数量不一致，停止发送。239 笔真实发送均已收到回执。B 未启动，两臂原会话的 Q、OTQ 和全部差值均为 NA。工作点 249 的副本只用于诊断。
+
+[公开报告](docs/PHASE1_4F.md) · [66 项比较](docs/phase1_4f/comparison.csv) · [汇总数据](docs/phase1_4f/summary.json) · [离线迭代](docs/phase1_4f/iterations.csv) · [研发与审查](docs/phase1_4f/review.csv) · [复算与反例](check_phase14f.py)
+
+在 Linux 仓库根目录执行 `python3 -B check_phase14f.py`。需要 Python 3.10 或更新版本的标准库，可断网运行。
 
 ## Phase 1.4E · Docker0 工具回传修复与离线验收
 

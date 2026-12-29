@@ -1,0 +1,10 @@
+role,elapsed_s,result,checks,new_blockers
+integrity,593.446,116 passed,116,NA
+lifecycle,807.657,OFFLINE_PASS,43,NA
+evaluation,710.385,38 passed,38,NA
+review-1,500.939,BLOCKED,NA,4
+review-2,595.247,BLOCKED,NA,3
+review-3,703.548,BLOCKED,NA,1
+review-4,783.921,BLOCKED,NA,2
+review-5,687.248,PASS,NA,0
+final-review,505.734,INVALID_PAIR,28,NA

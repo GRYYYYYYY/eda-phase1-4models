@@ -1,0 +1,133 @@
+{
+  "baseline": "08e02245f83cd0ac06c3d2b2753ad49ce083c9df",
+  "protocol": "p14f-bounded-session-1",
+  "verdict": "INVALID_PAIR",
+  "pair_denominator": 1,
+  "valid_pairs": 0,
+  "thresholds": {
+    "request_bytes": 3000000,
+    "response_s": 300,
+    "run_s": 1800
+  },
+  "pricing": {
+    "input": 28,
+    "output": 140,
+    "read": "1.4",
+    "write_high": 56,
+    "write_low": 35
+  },
+  "offline": {
+    "cli_posts": 81,
+    "exec_start": 57,
+    "intents": 69,
+    "mock": 69,
+    "points": 52,
+    "progress": 174,
+    "receipts": 69,
+    "refused": 12,
+    "visible": 52,
+    "job_seconds": 8322.604514,
+    "long_tool_s": [
+      1871.8,
+      1871.742
+    ],
+    "long_notifications": [
+      62,
+      62
+    ]
+  },
+  "A": {
+    "arm_limit_s": 57600,
+    "tool_limit_s": 5400,
+    "request_limit_bytes": 4194304,
+    "client_posts": 241,
+    "bodies_read": 240,
+    "refusals": [
+      "tool_count",
+      "already_closed"
+    ],
+    "refused_body_bytes": 3214822,
+    "unresolved": 0,
+    "duplicates": 0,
+    "writebacks": 239,
+    "tools_per_response": {
+      "2": 10,
+      "1": 229
+    },
+    "exits": {
+      "0": 235,
+      "2": 4,
+      "143": 1,
+      "1": 9
+    },
+    "progress": 299,
+    "carried": 248,
+    "large_requests": 19,
+    "max_request_bytes": 3209177,
+    "slow_responses": 0,
+    "max_response_s": 194.193002,
+    "long_tools": 1,
+    "cache_read_mod5": [
+      60,
+      47,
+      42,
+      47,
+      43
+    ]
+  },
+  "timeout": {
+    "tool": 41,
+    "decision": 32,
+    "carried_by": 33,
+    "next_tool": 42,
+    "next_exit": 0,
+    "next_carried_by": 34,
+    "exit": 143,
+    "empty": true,
+    "signals": {
+      "KILL": 0,
+      "TERM": 1
+    },
+    "samples": 2751,
+    "progress_41": 179,
+    "python_running": 2743,
+    "run_s": 5400.725255,
+    "duration_s": 5400.040946,
+    "cleanup_s": 0.391917,
+    "exec_to_ack_s": 4.920181,
+    "next_request_s": 9.721995,
+    "sample_span_s": 5404.973754,
+    "cgroup_cpu_s": 5399.087597
+  },
+  "timing_s": {
+    "queue": 129.96111,
+    "tool": 9695.102278,
+    "request": 7879.626273,
+    "backup": 1474.313363,
+    "cancel": 0.391917,
+    "cleanup": 0.391917,
+    "receive_to_intent": 4472.427395,
+    "combined": 23651.43042,
+    "unallocated": 110.985051
+  },
+  "diagnostic_copy": {
+    "point": 249,
+    "model_requests": 0,
+    "qualified": false,
+    "Q": 0.0,
+    "functional": {
+      "PASS": 13
+    },
+    "physical": {
+      "PASS": 7,
+      "FAIL": 4,
+      "NOT_RUN": 4
+    },
+    "setup_ns": -2.580257,
+    "hold_ns": 0.00768,
+    "die_area_um2": 5184.0,
+    "perf_ns": 57.852264,
+    "benchmark_energy_nj": 2.354217,
+    "drc_count": 1.0
+  }
+}
