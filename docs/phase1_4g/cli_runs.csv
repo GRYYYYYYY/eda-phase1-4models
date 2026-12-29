@@ -1,0 +1,8 @@
+arm,block,cache_moves,carried,duration,intents,kind,last,loaded,max_bytes,max_input_limit,message,mock,nonzero,one,pending,preview_count,profile,read,real,reason,received,refused,rejected_bytes,replayed,settled,source,tag,tools,turn,two,bytes_240,first_big,size_at_239,beats,hold_s,notices,progress_gap_max_s,tool_time_s
+A,1,3,4,112.69030833244324,4,fault1,tool_use,22,3233737,1000000,3,4,1,3,0,1,early,5,0,tool_link,8,4,3234202,0,4,injected,inj01,5,1,1,NA,NA,NA,NA,NA,NA,NA,NA
+A,1,3,4,108.1259651184082,4,fault2,tool_use,22,3233737,1000000,9,4,1,3,0,1,early,5,0,tool_link,6,2,3234202,0,4,injected,inj02,5,4,1,NA,NA,NA,NA,NA,NA,NA,NA
+A,NA,4,5,125.94194412231445,5,original,end_turn,16,3234202,1000000,NA,5,1,3,0,1,early,5,0,NA,5,0,NA,0,5,natural,orig02,5,NA,1,NA,NA,NA,NA,NA,NA,NA,NA
+A,NA,259,269,6739.404481887817,260,paired,end_turn,22,3503035,21109,NA,260,14,249,0,1,long,260,0,NA,260,0,NA,0,260,natural,pair01,269,NA,10,3250295,238,3236758,NA,NA,NA,NA,NA
+B,NA,259,269,6896.275069236755,260,paired,end_turn,22,3504167,21109,NA,260,14,249,0,1,long,260,0,NA,260,0,NA,0,260,natural,pair01,269,NA,10,3251427,238,3237890,NA,NA,NA,NA,NA
+A,NA,4,5,120.25108242034912,5,pilot,end_turn,22,3234202,1000000,NA,5,1,3,0,1,early,5,0,NA,5,0,NA,0,5,natural,pilot01,5,NA,1,NA,NA,NA,NA,NA,NA,NA,NA
+A,NA,1,1,2290.10498046875,2,wait,end_turn,22,10501,14307,NA,2,0,1,0,0,threshold,2,0,NA,2,0,NA,0,2,natural,wait01,1,NA,0,NA,NA,NA,28,331.0250314769801,62,30.033945747010875,1875.164604153

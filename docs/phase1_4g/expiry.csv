@@ -1,0 +1,6 @@
+case,expected,old_local,old_full,new_local,new_full,independent,mock_delta
+valid,True,True,True,True,True,True,0
+cleanup_conflict,False,True,True,False,False,False,0
+cleanup_stale,False,True,True,False,False,False,0
+time_missing,False,True,True,False,False,False,0
+point_late,False,True,True,False,False,False,0

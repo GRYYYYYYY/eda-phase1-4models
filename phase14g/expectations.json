@@ -1,0 +1,50 @@
+{
+  "schema": "g1",
+  "synthetic": true,
+  "transport": {"max_request": 4194304, "max_response": 3000000, "target": 3214822},
+  "profiles": ["long", "early", "timeout", "compact", "inline", "single", "context"],
+  "double_turns": [2, 5, 8, 11, 14, 17, 20, 23, 28, 90],
+  "preview_tool": 4,
+  "exit_one": [1, 19, 35, 76, 104, 135, 172, 206, 230],
+  "exit_two": [8, 61, 143, 227],
+  "ordinary_exit_seven": 41,
+  "timeout_variant": {"tool": 41, "sleep": 12, "fixture_limit": 3, "requires_host_proof": true},
+  "assistant_bytes": {"long_through_239": 13200, "long_after_239": 12300, "early_first_two": 1610000, "small": 128},
+  "synthetic_usage": {"input_tokens": 120, "output_tokens": 12, "context_increment": 2500},
+  "checkpoints": [
+    {"inbound": 1, "turns": 0, "tools_carried": 0, "requests": [1]},
+    {"inbound": 2, "turns": 1, "tools_carried": 1, "requests": [2, 3]},
+    {"inbound": 3, "turns": 2, "tools_carried": 3, "requests": [4]},
+    {"inbound": 32, "turns": 31, "tools_carried": 40, "requests": [41]},
+    {"inbound": 33, "turns": 32, "tools_carried": 41, "requests": [42]},
+    {"inbound": 34, "turns": 33, "tools_carried": 42, "requests": [43]},
+    {"inbound": 90, "turns": 89, "tools_carried": 98, "requests": [99, 100]},
+    {"inbound": 120, "turns": 119, "tools_carried": 129, "requests": [130]},
+    {"inbound": 239, "turns": 238, "tools_carried": 248, "requests": [249]},
+    {"inbound": 240, "turns": 239, "tools_carried": 249, "requests": [250]},
+    {"inbound": 241, "turns": 240, "tools_carried": 250, "requests": [251]},
+    {"inbound": 260, "turns": 259, "tools_carried": 269, "requests": []}
+  ],
+  "sizes_in_direct_controls": {
+    "long_239": [3214822, 3300000],
+    "long_260": [3450000, 3550000],
+    "early_3": [3214822, 3250000]
+  },
+  "differential": [
+    {"variant": "early", "factor": "text_bytes", "through_response": 2},
+    {"variant": "compact", "factor": "text_bytes", "through_response": 239},
+    {"variant": "single", "factor": "call_count", "through_response": 2},
+    {"variant": "inline", "factor": "output_size", "through_response": 3},
+    {"variant": "timeout", "factor": "tool_lifetime", "through_response": 32},
+    {"variant": "context", "factor": "usage", "through_response": 239}
+  ],
+  "counterexamples": [
+    {"turn": 1, "mutation": "user_text", "reject": "tool_count", "block": 2},
+    {"turn": 120, "mutation": "user_text", "reject": "tool_count", "block": 2},
+    {"turn": 239, "mutation": "user_text", "reject": "tool_count", "block": 2},
+    {"turn": 90, "mutation": "swap_results", "reject": "tool_link", "block": 1},
+    {"turn": 239, "mutation": "last_result", "reject": "visible_result_mismatch", "block": 1},
+    {"turn": 1, "mutation": "old_result", "reject": "changed_tool_history", "block": 1},
+    {"turn": 1, "mutation": "prefix_text", "reject": "changed_history", "block": 1}
+  ]
+}

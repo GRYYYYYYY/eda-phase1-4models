@@ -4,6 +4,12 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docke
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## Phase 1.4G · 长历史和到期核验
+
+**BLOCKED。** 两个隔离的真实客户端会话各完成 260 笔本地模拟回放，真实评测请求 0。F 的第 240 笔原始拒绝原因仍为 UNKNOWN。历史配对结论不变。
+
+[报告](docs/PHASE1_4G.md) · [汇总](docs/phase1_4g/summary.json) · [离线复算](check_phase14g.py)
+
 ## Phase 1.4F · 原生 Docker0 真实 GCD 实验
 
 **有效配对 0/1。** A 的第 41 次工具调用达到 5,400 秒上限，清组并回传超时后，原会话继续执行了 208 次工具。网关在第 240 个客户端请求中发现工具数量不一致，停止发送。239 笔真实发送均已收到回执。B 未启动，两臂原会话的 Q、OTQ 和全部差值均为 NA。工作点 249 的副本只用于诊断。

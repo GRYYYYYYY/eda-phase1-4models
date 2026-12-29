@@ -1,0 +1,45 @@
+{
+  "baseline": "6e3f318434fb7cc7dd260a1a8fa8642c579bf55f",
+  "files": {
+    "cli_runs.csv": "e3a52b26fa85e1eb386891269158a36f5729df09b0f598989362e15c1c78614e",
+    "expiry.csv": "a140b8e45d1612823128b52e245ab5ac9579045c4228c23c443f3ac0e7851e0b",
+    "mutations.csv": "4e01fa719d93374d7a7bd53949cd8bb8a379b8121df590d09c72fafaaca56b8b",
+    "performance.csv": "d5cc6f797bfb4835f58a0861e0570ff9aa74889fc7d8502553b8756078bfbb0b",
+    "stop_cases.csv": "e62483694fc3e13cc01d49890274cb5c4f6ffe01ed5e478d95af3e4d7ea52bd3"
+  },
+  "incident": "UNKNOWN",
+  "performance": {
+    "agreement": true,
+    "pairs": [
+      [
+        7.572703402489424,
+        6.631817247718573,
+        1.1418745601131466
+      ],
+      [
+        8.148256384767592,
+        6.872185462154448,
+        1.185686333647505
+      ],
+      [
+        7.621425115503371,
+        6.573870401829481,
+        1.159351287695352
+      ]
+    ],
+    "retain": true,
+    "speedup": 1.162592510316999
+  },
+  "scope": "Docker0 synthetic Messages only, 7 CLI sessions, 1 failed pre-client setup excluded",
+  "totals": {
+    "intents": 540,
+    "mock": 540,
+    "pending": 0,
+    "read": 542,
+    "real": 0,
+    "received": 546,
+    "refused": 6,
+    "settled": 540
+  },
+  "verdict": "BLOCKED"
+}

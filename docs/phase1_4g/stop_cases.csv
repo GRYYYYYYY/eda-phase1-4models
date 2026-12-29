@@ -1,0 +1,9 @@
+case,expected_match,elapsed_s,seal,independent,reopen_blocked,retry,in_memory_delta,real
+clear_before_start,True,-9.313225746154785e-10,expiry_reap,expiry_audit,NA,NA,NA,0
+impossible_clear,False,9.313225746154785e-10,allow,allow,NA,NA,NA,0
+clear_after_duration,True,0.18064817134290934,expiry_reap,expiry_audit,NA,NA,NA,0
+actual_producer,True,0.18064549285918474,allow,allow,NA,NA,NA,0
+reservation_control_prior,True,NA,NA,NA,True,already_closed,0,0
+reservation_control_next,True,NA,NA,NA,True,already_closed,0,0
+temporary_RO_prior,False,NA,NA,NA,False,replay,0,0
+temporary_RO_next,False,NA,NA,NA,False,new,1,0
