@@ -39,7 +39,7 @@ def costs(target='reports'):
     f=read('teacher/preflight/summary.json')
     emit('preflight','D restore','pre-queue',64,f['wall'],f['cpu']+f['child_cpu'])
     for r in lines('train/events.jsonl'):
-        if r['task_id'] in ('plan','smoke') and r['event']=='done':
+        if r.get('task_id') in ('plan','smoke') and r['event']=='done':
             emit('breakdown',r['task_id'],'internal',1,r['elapsed'],r['cpu_seconds'])
     train=[]
     for a in read('control/protocol.lock.json')['arms']:
