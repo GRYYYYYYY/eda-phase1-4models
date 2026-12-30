@@ -88,7 +88,13 @@ def replay(root):
     run('seal',['python3','-B','judge/seal.py'])
     run('data',['python3','-B','data/audit.py'])
     dump_stats(out)
-    for f in ['RESULTS.csv','metrics.json']:assert h(out/f)==h(P('reports')/f),f
+    run('cost',['python3','-B','-m','phase2a.cost',str(out)])
+    run('review-cost',['python3','-B','control/supplemental_costs.py'])
+    run('bootstrap',['python3','-B','control/bootstrap_check.py'])
+    run('review-seal',['sha256sum','-c','audit/final/seal.sha256'])
+    for f in ['RESULTS.csv','metrics.json','COSTS.csv','weights.jsonl']:assert h(out/f)==h(P('reports')/f),f
+    assert h(out/'bootstrap.log')==h('reports/bootstrap_check.json')
+    assert h(out/'review-cost.log')==h('reports/REVIEW_COSTS.csv')
     run('teacher',['python3','-B','-m','teacher.probe','score'])
     run('verify',['python3','-B','-m','phase2a','reload-check','--run',str(root)])
     aid=P('data/train.ids').read_text().splitlines()[0]
