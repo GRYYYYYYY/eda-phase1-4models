@@ -1,8 +1,14 @@
 # EDA Phase 1 · Four-model evaluation
 
-IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docker calibration. **Phase 1.4F stopped after 239 confirmed requests in A. B did not start. The pair is invalid and both original scores are unavailable.**
+IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docker calibration. **Phase 1.4I stopped during tool 220 after 208 settled requests. No official score is available for A. B did not start.**
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
+
+## Phase 1.4I · GCD 原生求解与工具进程清理
+
+**INVALID_PAIR。** A 运行 5 小时 22 分 37 秒，208 笔真实请求全部收到回执并写回。第 220 次工具执行后仍有 OpenROAD 进程运行，自研包装器终止了原会话。裁判未启动，B 未启动，Q、OTQ 和差值均为 NA。
+
+[实验报告](docs/PHASE1_4I.md) · [比较表](docs/phase1_4i/comparison.csv) · [断网会话](docs/phase1_4i/offline.csv) · [离线校验代码](phase14i/) · [汇总复算](check_phase14i.py)
 
 ## Phase 1.4G · 长历史和到期核验
 

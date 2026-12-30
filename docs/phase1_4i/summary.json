@@ -1,0 +1,66 @@
+{
+  "atlas": "f3bbecdc3f7805ac51711cc6afc59c52d3067754",
+  "baseline": "48edc23",
+  "clock": {
+    "cpu_ns": 7042803390000,
+    "limit_s": 57600,
+    "reason": "failed",
+    "state": "complete",
+    "wall_ns": 19357246136140
+  },
+  "files": {
+    "comparison.csv": "8595ee9916d416ba9fb4408abceb3ce3e3f762310b37f53c35c062ec5475870c",
+    "offline.csv": "3ffc274d0381f2da1c01c60b068f96d70b4dd96c1e764615feb3c681f076de70"
+  },
+  "incident": {
+    "confirmed": true,
+    "cpu_ticks_gained": 126,
+    "empty_gaps_ns": [
+      64699357,
+      90387487,
+      98012695
+    ],
+    "empty_scans": 4,
+    "external_send_after_fault": false,
+    "inbound_refused": "already_closed",
+    "leader_absent_samples": 3,
+    "reason": "unreaped_group",
+    "signals": {
+      "KILL": 0,
+      "TERM": 1
+    },
+    "source": "tool_lifecycle",
+    "tool_class": "openroad",
+    "tool_elapsed_ms": 32910.897,
+    "tool_limit_s": 5400
+  },
+  "meter": {
+    "cache_metadata_changed": 208,
+    "cache_read_mod5": [
+      50,
+      47,
+      42,
+      41,
+      28
+    ],
+    "usage": {
+      "cache_creation_input_tokens": 1237568,
+      "cache_read_input_tokens": 33156821,
+      "input_tokens": 420,
+      "output_tokens": 741515
+    }
+  },
+  "offline": {
+    "annotated_writes": 12,
+    "next_requests": 10,
+    "restart_delta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "restart_denied": true
+  },
+  "original_judge_started": false,
+  "verdict": "INVALID_PAIR"
+}

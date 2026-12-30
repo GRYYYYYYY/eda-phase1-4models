@@ -1,0 +1,7 @@
+profile,arm,sent_mock,receipts,writes,booked_only,tools_started,real,pending,stop,sealed,Q,OTQ
+mini,A,6,6,6,0,7,0,0,end_turn,True,0.0,0.0
+mini,B,6,6,6,0,7,0,0,end_turn,True,0.0,0.0
+tooltime,A,2,2,2,0,1,0,0,end_turn,True,0.0,0.0
+expire,A,1,1,1,0,1,0,0,solve_deadline,True,0.0,0.0
+late,A,1,1,0,1,0,0,0,solve_deadline,True,0.0,0.0
+fault1,A,4,4,4,0,5,0,0,result_id,False,NA,NA
