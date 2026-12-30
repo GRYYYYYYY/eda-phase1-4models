@@ -4,6 +4,12 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docke
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## Phase 1.4I 补充 · 原生客户端与工具生命周期
+
+**READY_AWAITING_AUTH，仅限离线候选。** 三个断网夹具均完成官方验收，新增真实评测请求 0。固定客户端直连时会重发，已采用最小透明转发。触发自动压缩时会话仍可能停止。原 I 的判决和成绩保持不变。
+
+[补充报告](docs/PHASE1_4I_SUPPLEMENT.md) · [通信矩阵](docs/phase1_4i_supplement/transport.csv) · [工具记录](docs/phase1_4i_supplement/tools.csv) · [实现与合成夹具](phase14i_supplement/) · [离线复算](check_phase14i_supplement.py)
+
 ## Phase 1.4I · GCD 原生求解与工具进程清理
 
 **INVALID_PAIR。** A 运行 5 小时 22 分 37 秒，208 笔真实请求全部收到回执并写回。第 220 次工具执行后仍有 OpenROAD 进程运行，自研包装器终止了原会话。裁判未启动，B 未启动，Q、OTQ 和差值均为 NA。

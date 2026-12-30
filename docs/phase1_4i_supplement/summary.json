@@ -1,0 +1,170 @@
+{
+  "arm_s": 57600,
+  "atlas": "f3bbecdc3f7805ac51711cc6afc59c52d3067754",
+  "automatic_compaction_continuation": false,
+  "baseline": "9485dbc19a9f4875b10875e41b257aab1ff5b083",
+  "checkpoint_cap": 12,
+  "cli_sha256": "74c5538dddbdbacc701f55ada9b49f5b28790929678fcefe7e2e0c0331e48eb2",
+  "client": "2.1.355",
+  "context": "ea9610d8973f81ee7559dfa2c2d33d757ff14abedbce0614a1ca47bc578079ee",
+  "direct": "BLOCKED",
+  "effort": "high",
+  "files": {
+    "tools.csv": "1a80fd64e2b8e19b829a6d14f3f257d4f14068fe6fac9b7ccb226d9c3ff1c9f2",
+    "transport.csv": "ffbd79d35f2b396bca1ffd78903cc36d482d8e808ce099c111d98ca49dddf1e4"
+  },
+  "harbor": "0.21.0",
+  "historical_grade": "NA",
+  "history_tool": {
+    "both_redirected": true,
+    "inside_subshell": true,
+    "pipe_tokens": 0,
+    "wait": false
+  },
+  "image": "322838f68ede3ecf3d03a941ff4aea2b8ceaf3c5b28be5074e0a3d69c72d6e3b",
+  "initial_checks": {
+    "background": true,
+    "continued": true,
+    "double": true,
+    "foreground": true,
+    "preview": false,
+    "sync": true,
+    "timeout": true
+  },
+  "limits": {
+    "cpus": 16,
+    "has_host_binds": false,
+    "ipc": "private",
+    "memory_B": 25769803776,
+    "network": "none",
+    "pids": 4096,
+    "privileged": false,
+    "write_pool_B": 32212254720
+  },
+  "live_validated": false,
+  "mode": "MINIMAL_RELAY",
+  "model": "anthropic/claude-opus-5.5",
+  "official_exec": {
+    "exit": 7,
+    "merged": true
+  },
+  "old_batch": "INVALID_PAIR",
+  "output_tokens": 32768,
+  "preview_recheck": {
+    "delivered": "57ec82924353d5056f68e37b87fbb36533f5ea82b585f9c2baca7e248256b372",
+    "length": 8040,
+    "newline": true
+  },
+  "preview_response_sha256": "57ec82924353d5056f68e37b87fbb36533f5ea82b585f9c2baca7e248256b372",
+  "real_evaluation_cost_cny": 0,
+  "real_requests": 0,
+  "runner_sha256": "4aa1aeca615d8b6b8263580c11c10aa0e64cbe1fe3f2ae41bca77cbdba384ca7",
+  "source_sha256": {
+    "boot.py": "7bf1ad7b10f62d8ab7ef61033efe768e1e88032d2ffa6645f6238796034260ad",
+    "direct.py": "d775dcd040bdc18f68bf7884a4f7c494bd38342b0ea9cadc2356f532c6fda587",
+    "life.py": "96b3d1856b3d1b8ae45f357dae592eb7730c7f699e1da6114923c2f83d833043",
+    "minimal.py": "553ed44e5ff83837df1d87c8f503598b6434cdbfc15a21967c32e56af65cd19c",
+    "session.py": "8d0638bc0a46ebf5c6661f50956ace6d78ea2666492f014e91797ab5b87e30bf",
+    "stdio_mcp.py": "f83a8016579f3b168d4373288a1e363606b3016ffd73232ffda7528e80a5ceae",
+    "supp_agent.py": "950d7e108e0ed53bfd26176ade46369980722a391142dc348b6c2c855c002fc2"
+  },
+  "stream_tests": [
+    {
+      "attempts": 4,
+      "case": "clean",
+      "first_before_rest": true,
+      "receipts": 1,
+      "received": 1,
+      "state": "terminal",
+      "wire_equal": true
+    },
+    {
+      "attempts": 4,
+      "case": "cut",
+      "first_before_rest": true,
+      "receipts": 0,
+      "received": 1,
+      "state": "failed",
+      "wire_equal": null
+    },
+    {
+      "attempts": 4,
+      "case": "abandon",
+      "first_before_rest": true,
+      "receipts": 1,
+      "received": 1,
+      "state": "failed",
+      "wire_equal": null
+    }
+  ],
+  "tool_s": 5400,
+  "trials": {
+    "expire": {
+      "admitted_history_count": 0,
+      "attempts": 1,
+      "cli_events": 4,
+      "end": "deadline",
+      "exception": "AgentTimeoutError",
+      "grading_status": "complete",
+      "limit": 25,
+      "mock_posts": 1,
+      "receipts": 1,
+      "reconnected": true,
+      "runner_rc": 0,
+      "score_available": true,
+      "seal_reason": "failed",
+      "seal_state": "complete",
+      "task_passed": false,
+      "telemetry_errors": 1,
+      "tool_limit": 5400,
+      "tool_returns": 0,
+      "total_score": 0.0,
+      "wall_ns": 26064250193
+    },
+    "normal": {
+      "admitted_history_count": 0,
+      "attempts": 9,
+      "cli_events": 31,
+      "end": "complete",
+      "exception": null,
+      "grading_status": "complete",
+      "limit": 57600,
+      "mock_posts": 9,
+      "receipts": 9,
+      "reconnected": true,
+      "runner_rc": 0,
+      "score_available": true,
+      "seal_reason": "finished",
+      "seal_state": "complete",
+      "task_passed": false,
+      "telemetry_errors": 9,
+      "tool_limit": 5.6,
+      "tool_returns": 9,
+      "total_score": 0.0,
+      "wall_ns": 21361900834
+    },
+    "preview": {
+      "admitted_history_count": 0,
+      "attempts": 2,
+      "cli_events": 8,
+      "end": "complete",
+      "exception": null,
+      "grading_status": "complete",
+      "limit": 57600,
+      "mock_posts": 2,
+      "receipts": 2,
+      "reconnected": true,
+      "runner_rc": 0,
+      "score_available": true,
+      "seal_reason": "finished",
+      "seal_state": "complete",
+      "task_passed": false,
+      "telemetry_errors": 2,
+      "tool_limit": 5.6,
+      "tool_returns": 1,
+      "total_score": 0.0,
+      "wall_ns": 3366000200
+    }
+  },
+  "verdict": "READY_AWAITING_AUTH"
+}
