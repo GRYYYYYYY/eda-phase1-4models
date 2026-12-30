@@ -4,6 +4,12 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docke
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## 五库复现与原创 RTL 校验
+
+短周期数字验证先用 SILICONBENCH 0009，模拟电路先用 AnalogPortBench T1。IC-Atlas 复核历史对照，CLOSER-Bench 与 FluxBench 仅做离线组件检查。本轮未发起付费推理或正式训练。
+
+[五库报告及复跑说明](docs/EDA_FIVE.md) · [97 条运行记录](docs/eda_five/runs.csv) · [汇总复算](check_eda_five.py) · [原创 RTL 开发样例](eda_five/replay.sh)
+
 ## Phase 1.4I · GCD 原生求解与工具进程清理
 
 **INVALID_PAIR。** A 运行 5 小时 22 分 37 秒，208 笔真实请求全部收到回执并写回。第 220 次工具执行后仍有 OpenROAD 进程运行，自研包装器终止了原会话。裁判未启动，B 未启动，Q、OTQ 和差值均为 NA。

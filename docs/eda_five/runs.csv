@@ -1,0 +1,98 @@
+benchmark,revision,task,parent,control,environment,seed,stage,judge,result,expected,status,reason,setup_s,wall_s,cpu_s,peak_KiB,intervention,record,trial,variant
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,fetch,-,fetch,git,-,setup,setup,ok,ok,setup,dependency,3.86,3.86,0.93,16468,none,001,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,initial shell,-,initial shell,bash,-,setup,unusable,error,ok,infra,dependency,0.0,0.0,0.0,3716,source ./env.sh,002,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,fetch,-,fetch,git,-,setup,setup,ok,ok,setup,dependency,7.72,7.72,4.74,33140,none,003,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,initial shell,-,initial shell,bash,-,setup,unusable,error,ok,infra,dependency,0.0,0.0,0.0,3712,source ./env.sh,004,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,native,-,native,Ubuntu22,-,setup,setup,ok,ok,setup,dependency,461.82,461.82,873.17,1014052,none,005,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,cad,-,cad,Ubuntu22,-,setup,setup,ok,ok,setup,dependency,177.83,177.83,44.93,14768,none,006,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,road,-,road,Ubuntu22,-,setup,setup,ok,ok,setup,dependency,25.55,25.55,3.14,15400,none,007,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,spice,-,spice,Ubuntu22,-,setup,setup,ok,ok,setup,dependency,1.92,1.92,0.49,25644,none,008,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,pdk,-,pdk,Ubuntu22,-,setup,unusable,error,ok,infra,dependency,26.78,26.78,2.88,68064,install socksio,009,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,pdk2,-,pdk2,Ubuntu22,-,setup,setup,ok,ok,setup,dependency,12.03,12.03,2.82,58252,none,010,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,alt_oracle,native-v5.038,101+202,functional,available,1.0,1,positive,,,16.68,16.65,284004,none,011,10,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,oracle,wheel-5.38,101+202,sandbox,unusable,NA,1,infra,proc mount denied,,0.02,,,minimal proc,012,1,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,oracle,native-v5.038,101+202,functional,available,1.0,1,positive,,,16.42,,,none,013,10,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,oracle,native-v5.038,101+202,functional,available,1.0,1,positive,,,16.16,15.65,283816,none,014,11,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,oracle,native-v5.038,101+202,functional,available,1.0,1,positive,,,16.35,16.27,283960,none,015,14,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,oracle,wheel-5.38,101+202,compile,unusable,0.0,1,infra,missing python,,7.02,,,python alias,016,2,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,oracle,wheel-5.38,101+202,functional,available,1.0,1,positive,,,19.43,,,none,017,3,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,oracle,wheel-5.38,101+202,functional,available,1.0,1,positive,,,19.23,,,none,018,4,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,starter,native-v5.038,202,functional,available,0.0,0,negative,shadow content,,8.69,8.59,283716,none,019,10,second_seed
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,starter,native-v5.038,101,functional,available,0.0,0,negative,shadow content,,8.28,,,none,020,10,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,starter,native-v5.038,101,functional,available,0.0,0,negative,shadow content,,8.52,8.45,283784,none,021,11,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,starter,native-v5.038,101,functional,available,0.0,0,negative,shadow content,,8.5,8.46,283796,none,022,14,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,starter,wheel-5.38,202,functional,available,0.0,0,negative,shadow content,,9.76,,,none,023,3,second_seed
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,starter,wheel-5.38,101,functional,available,0.0,0,negative,shadow content,,9.84,,,none,024,3,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0009,pulp-platform/hwpe-ctrl,starter,wheel-5.38,101,functional,available,0.0,0,negative,shadow content,,9.67,,,none,025,4,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,oracle,wheel-5.38,1+2,compile,unusable,0.0,1,infra,PCH,,15.45,,,GCC -include,026,1,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,oracle,native-v5.038,1+2,behavior,available,1.0,1,positive,,,98.26,98.21,386728,none,027,10,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,oracle,native-v5.038,1+2,behavior,available,1.0,1,positive,,,100.14,100.1,386688,none,028,11,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,oracle,wheel-5.38,1+2,behavior,available,1.0,1,positive,,,113.61,,,none,029,2,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,oracle,wheel-5.38,1+2,behavior,available,1.0,1,positive,,,113.21,,,none,030,3,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,starter,native-v5.038,2,behavior,available,0.0,0,negative,stalled winner,,8.06,8.02,284052,none,031,10,second_seed
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,starter,native-v5.038,1,behavior,available,0.0,0,negative,stalled winner,,16.19,16.15,284276,none,032,10,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,starter,native-v5.038,1,behavior,available,0.0,0,negative,stalled winner,,16.57,16.53,284092,none,033,11,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,starter,wheel-5.38,2,behavior,available,0.0,0,negative,stalled winner,,9.19,,,none,034,2,second_seed
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,starter,wheel-5.38,1,behavior,available,0.0,0,negative,stalled winner,,18.73,,,none,035,2,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,starter,wheel-5.38,1,behavior,available,0.0,0,negative,stalled winner,,18.73,,,none,036,3,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,oracle,OSS-20261030/OpenROAD26Q2,1+2,all,available,1.0,1,positive,area=3402.672,,25.09,,,none,037,1,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,oracle,OSS-20261030/OpenROAD26Q2,1+2,all,available,1.0,1,positive,area=3402.672,,24.17,23.9,326004,none,038,12,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,oracle,OSS-20261030/OpenROAD26Q2,1+2,all,available,1.0,1,positive,area=3402.672,,25.06,25.9,326196,none,039,13,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,oracle,OSS-20261030/OpenROAD26Q2,1+2,all,available,1.0,1,positive,area=3402.672,,24.56,,,none,040,2,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,starter,OSS-20261030/OpenROAD26Q2,2,area,available,0.0,0,negative,area=3549.77,,11.85,,,none,041,1,second_seed
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,starter,OSS-20261030/OpenROAD26Q2,1,area,available,0.0,0,negative,area=3549.77,,12.0,,,none,042,1,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,starter,OSS-20261030/OpenROAD26Q2,2,area,available,0.0,0,negative,area=3549.77,,12.19,12.52,326160,none,043,12,second_seed
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,starter,OSS-20261030/OpenROAD26Q2,1,area,available,0.0,0,negative,area=3549.77,,12.2,12.59,325888,none,044,12,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,starter,OSS-20261030/OpenROAD26Q2,1,area,available,0.0,0,negative,area=3549.77,,12.06,12.44,325912,none,045,13,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0095,openhwgroup/cvfpu,starter,OSS-20261030/OpenROAD26Q2,1,area,available,0.0,0,negative,area=3549.77,,11.65,,,none,046,2,default
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,oracle,custom gate,5,generic netlist,unofficial,PASS,PASS,local_only,no delays,,9.27,,,none,047,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,starter,custom gate,5,generic netlist,unofficial,FAIL,FAIL,local_only,no delays,,9.02,,,none,048,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,oracle,custom gate,5,generic netlist,unofficial,PASS,PASS,local_only,no delays,,8.91,8.98,326072,none,049,,
+silicon,90447c274ca9a2769cdd9fd8a7b22c5d8f96805e,case_0045,pulp-platform/cluster_interconnect,starter,custom gate,5,generic netlist,unofficial,FAIL,FAIL,local_only,no delays,,9.13,9.08,325980,none,050,,
+atlas,f3bbecdc3f7805ac51711cc6afc59c52d3067754,gcd,design/gcd,oracle,historical Docker0 Harbor 0.21.0,-,rubric,available,Q=1.0 OTQ=0.5522,1,positive,task threshold 1.01,675.61876,146.576447,85.475413,451744,spec dir 0555,051,1,
+atlas,f3bbecdc3f7805ac51711cc6afc59c52d3067754,gcd,design/gcd,oracle,historical Docker0 Harbor 0.21.0,-,rubric,available,Q=1.0 OTQ=0.5467,1,positive,task threshold 1.01,2.848412,148.605155,84.213928,451412,spec dir 0555,052,2,
+atlas,f3bbecdc3f7805ac51711cc6afc59c52d3067754,gcd,design/gcd,oracle,historical Docker0 Harbor 0.21.0,-,rubric,available,Q=1.0 OTQ=0.5355,1,positive,task threshold 1.01,2.786152,146.092736,85.358395,455156,spec dir 0555,053,3,
+atlas,f3bbecdc3f7805ac51711cc6afc59c52d3067754,gcd,design/gcd,noop,historical Docker0 Harbor 0.21.0,-,rubric,available,Q=0.0 OTQ=0.0,0,negative,task threshold 1.01,,57.01783,3.166195,48076,spec dir 0555,054,1,
+atlas,f3bbecdc3f7805ac51711cc6afc59c52d3067754,gcd,design/gcd,noop,historical Docker0 Harbor 0.21.0,-,rubric,available,Q=0.0 OTQ=0.0,0,negative,task threshold 1.01,,55.419734,3.224082,46456,spec dir 0555,055,2,
+atlas,f3bbecdc3f7805ac51711cc6afc59c52d3067754,gcd,design/gcd,noop,historical Docker0 Harbor 0.21.0,-,rubric,available,Q=0.0 OTQ=0.0,0,negative,task threshold 1.01,,56.029424,3.227903,44528,spec dir 0555,056,3,
+atlas,f3bbecdc3f7805ac51711cc6afc59c52d3067754,gcd,design/gcd,mock,historical Claude Code,A+B,CLI loopback,available,7+7 returns,local only,mock,no quality measurement for client capability,,,,,none,057,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,check,-,check,ngspice41 SKY130 f6eeac7,-,preflight,unusable,error,ok,infra,bind subpaths,,0.02,,,bind subpaths,058,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,good1,-,good1,ngspice41 SKY130 f6eeac7,-,preflight,unusable,error,ok,infra,bind subpaths,,0.02,,,bind subpaths,059,1,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,meta,-,meta,ngspice41 SKY130 f6eeac7,-,preflight,unusable,error,ok,infra,bind subpaths,,0.02,,,bind subpaths,060,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,check,-,check,ngspice41 SKY130 f6eeac7,-,preflight,unusable,error,ok,infra,exclude system.txt,,0.31,,,exclude system.txt,061,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,check2,-,check2,ngspice41 SKY130 f6eeac7,-,preflight,unusable,error,ok,infra,use tasks_v2 T4 tier,,0.33,,,use tasks_v2 T4 tier,062,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,check3,cm_simple,check3,ngspice41 SKY130 f6eeac7,-,check3,available,4/4,4/4,component,,,0.31,,,none,063,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,corners,cm_simple,corners,ngspice41 SKY130 f6eeac7,-,corners,available,5/5,5/5,component,,,19.47,,,none,064,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cascode_bias__spec,cascode_bias,extra-cascode_bias,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,4.23,,,none,065,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cascode_bias_ws__spec,cascode_bias_ws,extra-cascode_bias_ws,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,4.3,,,none,066,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_cascode__spec,cm_cascode,extra-cm_cascode,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,4.22,,,none,067,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__opamp_2stg__spec,opamp_2stg,extra-opamp_2stg,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,9.26,,,none,068,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__opamp_2stg_ws__spec,opamp_2stg_ws,extra-opamp_2stg_ws,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,9.85,,,none,069,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__ota_5t__spec,ota_5t,extra-ota_5t,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,4.41,,,none,070,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__ota_fc_ws__spec,ota_fc_ws,extra-ota_fc_ws,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,15.28,,,none,071,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__ota_tele__spec,ota_tele,extra-ota_tele,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,13.9,,,none,072,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__ota_tele_ws__spec,ota_tele_ws,extra-ota_tele_ws,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,,,23.75,26.85,178328,none,073,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T4__cascode_bias__infeasible_1_range,cascode_bias,flag-cascode_bias,ngspice41 SKY130 f6eeac7,TT27,T4,available,F,F,flag_check,flag=True,,4.19,,,none,074,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T4__cascode_bias_ws__infeasible_1_range,cascode_bias_ws,flag-cascode_bias_ws,ngspice41 SKY130 f6eeac7,TT27,T4,available,F,F,flag_check,flag=True,,4.33,,,none,075,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T4__cm_cascode__infeasible_1_vmin,cm_cascode,flag-cm_cascode,ngspice41 SKY130 f6eeac7,TT27,T4,available,F,F,flag_check,flag=True,,4.19,,,none,076,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T4__cm_simple__infeasible_1_vmin,cm_simple,flag-cm_simple,ngspice41 SKY130 f6eeac7,TT27,T4,available,F,F,flag_check,flag=True,,4.25,,,none,077,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,good1,ngspice41 SKY130 f6eeac7,TT27,T1,unusable,I,P,infra,unrelocated conda models,,4.1,,,relocate spinit,078,1,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,good2,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,Iout error 2.17%,,4.12,,,none,079,2,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,good3,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,Iout error 2.17%,,4.25,,,none,080,3,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,good4,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,Iout error 2.17%,,4.19,4.11,178176,none,081,4,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,good5,ngspice41 SKY130 f6eeac7,TT27,T1,available,P,P,positive,Iout error 2.17%,,4.69,4.1,178352,none,082,5,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,meta,all,meta,ngspice41 SKY130 f6eeac7,-,meta,available,54,54,component,,,0.22,,,none,083,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T4__cascode_bias__infeasible_1_range,cascode_bias,plain-cascode_bias,ngspice41 SKY130 f6eeac7,TT27,T4,available,F,F,flag_check,flag=False,,4.23,,,none,084,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T4__cascode_bias_ws__infeasible_1_range,cascode_bias_ws,plain-cascode_bias_ws,ngspice41 SKY130 f6eeac7,TT27,T4,available,F,F,flag_check,flag=False,,4.3,,,none,085,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T4__cm_cascode__infeasible_1_vmin,cm_cascode,plain-cm_cascode,ngspice41 SKY130 f6eeac7,TT27,T4,available,F,F,flag_check,flag=False,,4.06,,,none,086,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T4__cm_simple__infeasible_1_vmin,cm_simple,plain-cm_simple,ngspice41 SKY130 f6eeac7,TT27,T4,available,F,F,flag_check,flag=False,,4.09,,,none,087,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,port,ngspice41 SKY130 f6eeac7,TT27,T1,available,I,I,negative,ports,,4.19,,,none,088,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,source,ngspice41 SKY130 f6eeac7,TT27,T1,available,I,I,negative,reference current,,4.17,,,none,089,,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,weak2,ngspice41 SKY130 f6eeac7,TT27,T1,available,D,D,negative,Iout error -79.8%,,4.18,,,none,090,2,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,weak3,ngspice41 SKY130 f6eeac7,TT27,T1,available,D,D,negative,Iout error -79.8%,,4.11,,,none,091,3,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,weak4,ngspice41 SKY130 f6eeac7,TT27,T1,available,D,D,negative,Iout error -79.8%,,4.67,4.61,178280,none,092,4,
+analog,5dc16f1c01858664f1912a84abfc06fd4c69f6de,T1__cm_simple__spec,cm_simple,weak5,ngspice41 SKY130 f6eeac7,TT27,T1,available,D,D,negative,Iout error -79.8%,,4.92,4.08,178080,none,093,5,
+closer,2607.16632v1,pilot,-,availability,public only,-,source,not_run,NA,NA,blocked,SOURCE_UNVERIFIED,,,,,none,094,,
+closer,2607.16632v1,diagnostic,self,component,offline,-,metric,unofficial,ok,ok,local_only,no benchmark score,,,,,none,095,,
+flux,2607.17528v3,PicoRV32,-,availability,public only,-,source,not_run,NA,NA,blocked,EXTERNAL_PLATFORM_REQUIRED,,,,,none,096,,
+flux,2607.17528v3,diagnostic,self,component,offline,-,contract,unofficial,ok,ok,local_only,no benchmark score,,,,,none,097,,

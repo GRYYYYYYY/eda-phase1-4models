@@ -1,0 +1,9 @@
+**/judge/
+**/visible/
+**/proofs/
+**/staged/
+**/baselines/
+**/iv/
+**/xsim/
+*.jsonl
+*.ledger
