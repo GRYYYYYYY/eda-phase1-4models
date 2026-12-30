@@ -1,6 +1,7 @@
 """Private, local archive and independent extraction receipt. No model or network calls."""
 import tarfile,hashlib,gzip,re,tempfile,subprocess,datetime,time,os,sys,shutil
 from pathlib import Path as P
+from concurrent.futures import ThreadPoolExecutor
 from .gate import read,put,h,lines,index,atomic
 from .lock import RUN
 BASE=P('release')
@@ -18,21 +19,21 @@ def paths():
         if p.parts[:2]==('control','anonymous'):continue # duplicates of adapters, not part of reconstruction
         if p.is_symlink():raise ValueError(p)
         if p.is_file():yield p
-def scan():
+def scan(names=None,stage=P(".")):
     # No credentials, network context, private trace transcripts, or local model base shards.
-    patterns=[rb'-----BEGIN [A-Z ]*PRIVATE KEY-----',rb'(?:gh[pousr]_|hf_|sk-)[a-zA-Z0-9_-]{28,}',rb'(?i)authorization:\s*bearer\s+[a-zA-Z0-9._-]{12,}',rb'(?i)(?:api[_-]?key|password|access_token)\s*=\s*["\x27]?[^"\x27\s]{10,}',rb'<think>.+?</think>']
+    patterns=[rb'-----BEGIN [A-Z ]*PRIVATE KEY-----',rb'(?:gh[pousr]_|hf_|sk-)[a-zA-Z0-9_-]{28,}',rb'(?i)authorization:\s*bearer\s+[a-zA-Z0-9._-]{12,}',rb'(?i)(?:api[_-]?key|password|access_token)\s*=\s*["\x27]?[^"\x27\s]{10,}',rb'(?s)<think[>].+?</think>']
     flags=[]
     count=0
-    for p in paths():
+    for p in paths() if names is None else names:
         count+=1
         if p.suffix in ['.safetensors','.pem','.key'] or p.name=='.env':flags.append(str(p));continue
         if p.suffix=='.pt':
             assert p.parts[0]=='train' and p.name.startswith(('probe.','checkpoint-','adapter.'))
             continue
         if p.suffix=='.gz':
-            try:text=gzip.open(p).read()
+            try:text=gzip.open(stage/p).read()
             except gzip.BadGzipFile:raise ValueError(p)
-        else:text=p.read_bytes()
+        else:text=(stage/p).read_bytes()
         for k,pattern in enumerate(patterns):
             if re.search(pattern,text):flags.append((str(p),k))
     print('Scanned',count,'files; flags',flags[:12],flush=True)
@@ -46,15 +47,29 @@ def pack():
     for p in ['reports/REPORT.md','reports/STATUS.json','reports/DECISION.md','reports/COSTS.csv','reports/RESULTS.csv','reports/REPRODUCE.md','audit/final.md','eval/complete.json']:
         assert P(p).is_file(),p
     start=time.time()
-    n=scan()
     names=list(paths())
-    hashes={str(p):digest(p) for p in names}
     manifest=BASE/'CONTENTS.sha256'
-    atomic(manifest,''.join(f'{s}  {k}\n' for k,s in hashes.items()))
     tmp=TAR.with_suffix('.partial')
-    with tarfile.open(tmp,'x',dereference=True) as ar:
-        for p in names:ar.add(p,arcname=str(p),recursive=False)
-        ar.add(manifest,arcname='CONTENTS.sha256')
+    with tempfile.TemporaryDirectory(prefix='p2a-stage-',dir='/tmp') as work:
+        stage=P(work)
+        def copy(p):
+            # Parallelize only local file I/O. Freeze a single private input for scan, hashing and tar.
+            src=p.stat()
+            assert not p.is_symlink()
+            dst=stage/p
+            dst.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copy2(p,dst)
+            now=p.stat()
+            assert (src.st_ino,src.st_size,src.st_mtime_ns)==(now.st_ino,dst.stat().st_size,now.st_mtime_ns)
+            return digest(dst)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            hashes=dict(zip(names,pool.map(copy,names)))
+        print('staged',len(hashes),flush=True)
+        n=scan(names,stage)
+        atomic(manifest,''.join(f'{s}  {k}\n' for k,s in hashes.items()))
+        with tarfile.open(tmp,'x',dereference=True) as ar:
+            for p in names:ar.add(stage/p,arcname=str(p),recursive=False)
+            ar.add(manifest,arcname='CONTENTS.sha256')
     os.replace(tmp,TAR)
     checksum=digest(TAR)
     atomic(BASE/'SHA256SUMS',checksum+'  '+TAR.name+'\n'+digest(manifest)+'  '+manifest.name+'\n')
@@ -68,6 +83,7 @@ def replay(root):
     def run(tag,cmd):
         with open(out/(tag+'.log'),'w') as f:subprocess.run(cmd,check=True,stdout=f,stderr=subprocess.STDOUT)
     run('kit',['sha256sum','-c','SHA256SUMS'])
+    run('preflight',['python3','-B','-m','phase2a','preflight','--run',str(root)])
     run('train',['python3','-B','tools/audit_steps.py','train/steps.jsonl'])
     run('seal',['python3','-B','judge/seal.py'])
     run('data',['python3','-B','data/audit.py'])
@@ -108,8 +124,6 @@ def unpack(dest=None):
     assert set(hashes)==seen-{'CONTENTS.sha256'}
     for k,s in hashes.items():assert digest(root/k)==s,k
     print('all digests OK',len(hashes),flush=True)
-    w='/tmp/eda-five.vnUzDg9U'
-    cad=w+'/tools/oss-cad-suite'
     # Yosys resolves /proc/self/exe. Use a fresh network namespace with normal procfs.
     cad='/tmp/eda-five.vnUzDg9U/tools/oss-cad-suite'
     env=dict(PATH=cad+'/bin:/usr/bin:/bin',LC_ALL='C.UTF-8',HOME='/tmp',PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=str(root/'src')+':'+str(root),OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
@@ -117,5 +131,6 @@ def unpack(dest=None):
          'from phase2a.release import replay,P; import socket; assert [x[1] for x in socket.if_nameindex()]==["lo"]; replay(P.cwd())']
     subprocess.run(cmd,check=True,env=env,cwd=root)
     receipt=read(root/'_check/receipt.json')
+    for k,s in hashes.items():assert digest(root/k)==s,k
     put(BASE/(root.name+'.json'),dict(archive=checks[TAR.name],files=len(hashes),utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),seconds=time.time()-start,checks=receipt,verified=True))
     print('offline verification OK',root.name,flush=True)
