@@ -4,6 +4,12 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docke
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## Phase 2A · EDA 反事实数据与学生后训练
+
+六个未见工程上，加入合格设计保持轨迹后，确认交付率从 48.61% 升至 66.32%。原失败设计的修复交付减少 8 次，错误提交增加 20 次。纯依赖复验规则达到 75%。
+
+[先导实验结果与限制](docs/PHASE2A.md) · [集成代码](phase2a/) · [配对统计](phase2a/stats.py)
+
 ## 五库复现与原创 RTL 校验
 
 短周期数字验证先用 SILICONBENCH 0009，模拟电路先用 AnalogPortBench T1。IC-Atlas 复核历史对照，CLOSER-Bench 与 FluxBench 仅做离线组件检查。本轮未发起付费推理或正式训练。
