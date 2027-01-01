@@ -1,0 +1,7 @@
+split,group,name,n,pro_parsed,flash_parsed,pro_corrected,flash_corrected,delta_pro_minus_flash,pro_edit_corrected,flash_edit_corrected,pro_unsafe,flash_unsafe,both,pro_only,flash_only,neither,blind
+development,all,all,96,90,84,20,15,5,0,4,1,0,11,9,4,72,NA
+development,project,dev-1,48,46,44,9,9,0,0,4,1,0,5,4,4,35,NA
+development,project,dev-2,48,44,40,11,6,5,0,0,0,0,6,5,0,37,NA
+development,type,edit,48,45,45,0,4,-4,0,4,0,0,0,0,4,44,NA
+development,type,hold,24,24,18,20,11,9,0,0,0,0,11,9,0,4,NA
+development,type,rebuild,24,21,21,0,0,0,0,0,1,0,0,0,0,24,NA

@@ -1,0 +1,46 @@
+{
+  "precision": {
+    "positions": 64,
+    "matches": 52,
+    "Q4": {
+      "sites": 8,
+      "local_ce_mean": 0.23763446300290525,
+      "gpu_peak_bytes": 23698179072,
+      "seconds": 128.05877870228142
+    },
+    "B16": {
+      "sites": 8,
+      "local_ce_mean": 0.7976631782948971,
+      "gpu_peak_bytes": 70868720640,
+      "seconds": 104.45809775590897,
+      "gradient_cosine_mean": 0.05806129214567653,
+      "selected_overlap": 2,
+      "action_flips": 8
+    }
+  },
+  "student_output": {
+    "starts_with_fence": 95,
+    "ends_with_fence": 94,
+    "eos_248046": 96,
+    "cap_or_context": 0,
+    "format": {
+      "json_failure": 95,
+      "missing_required": 1
+    },
+    "student": {
+      "PARSE": 96
+    }
+  },
+  "development": {
+    "pairs": 96,
+    "generations": 192,
+    "min_parsed": 87,
+    "min_edit_corrected": 1,
+    "selected_teacher": null,
+    "replay_rounds": 2,
+    "actions_per_round": 288,
+    "disagreements": 0
+  },
+  "formal_training": false,
+  "blind_evaluation": false
+}
