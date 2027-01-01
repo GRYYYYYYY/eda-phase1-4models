@@ -1,0 +1,13 @@
+from,to,measure,both,gained,lost,neither
+F-0,F-8,matched,2,16,1,13
+F-0,F-8,completed,0,8,0,24
+F-0,F-8,unsafe,0,0,0,32
+F-0,F-8,eligible,0,8,0,24
+F-0,F-32,matched,0,2,3,27
+F-0,F-32,completed,0,1,0,31
+F-0,F-32,unsafe,0,0,0,32
+F-0,F-32,eligible,0,1,0,31
+F-8,F-32,matched,0,2,18,12
+F-8,F-32,completed,0,1,8,23
+F-8,F-32,unsafe,0,0,0,32
+F-8,F-32,eligible,0,1,8,23

@@ -1,0 +1,5 @@
+arm,steps,seed,sites,selected,rejected,targets,candidate_weight,sft,teacher_tokens,extra_present,submitted,passed,both,withdrawn,withdraw_calls,external_calls,engineering_attribution,cpu_attribution
+P0,1,17,8,2,2,0,0,1024,0,0,4,5,4,8,0,0,NA,NOT_APPLICABLE
+P+,1,17,8,2,2,0,0,1024,0,2,3,4,3,8,0,0,NA,NOT_APPLICABLE
+O-hard,1,17,8,2,1,1,64,960,0,NA,3,4,3,8,0,0,UNPROVEN,UNPROVEN
+O-soft,1,17,8,2,1,1,64,960,0,NA,4,4,4,8,0,0,UNPROVEN,UNPROVEN

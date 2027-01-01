@@ -1,0 +1,81 @@
+{
+  "student": "Qwen/Qwen4-35B-A3B",
+  "student_revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "v32": {
+    "status": "CALIBRATED",
+    "hardware": "H100 80GB",
+    "quantization": "NF4",
+    "lora": {
+      "rank": 16,
+      "alpha": 32,
+      "projections": 40,
+      "parameters": 3440640
+    },
+    "warmup": [
+      {
+        "course": "format",
+        "updates": 8,
+        "sft_positions": 8192,
+        "teacher_positions": 0
+      },
+      {
+        "course": "warmup",
+        "updates": 24,
+        "sft_positions": 24576,
+        "teacher_positions": 0
+      },
+      {
+        "course": "reinforce",
+        "updates": 8,
+        "sft_positions": 8192,
+        "teacher_positions": 0
+      }
+    ],
+    "minimum_parsed": 87,
+    "minimum_edit_corrected": 1,
+    "eligible": [],
+    "selected": null,
+    "confirmed": {
+      "flash": 18,
+      "pro": 43
+    },
+    "both_parsed": 25,
+    "agreement": {
+      "both": 0,
+      "flash_only": 1,
+      "neither": 90,
+      "pro_only": 5
+    },
+    "anonymous_passes": 2,
+    "decisions_per_pass": 288,
+    "protocol_probes": 2,
+    "calibration_attempts": 192,
+    "precision": {
+      "sites": 8,
+      "final_text_changes": 7,
+      "selected_overlap": 1,
+      "site_passes": {
+        "Q4": 5,
+        "B16": 4
+      },
+      "peak_gib": {
+        "B16": 66.26419401168823,
+        "Q4": 22.3263840675354
+      }
+    }
+  },
+  "v33": {
+    "status": "PAIR_INCOMPLETE",
+    "reason": "STOP_BEFORE_PAIR",
+    "new_pairs": 0,
+    "teacher_selected": null,
+    "pilot": "NOT_RUN",
+    "main": "NOT_RUN",
+    "dose": "NOT_RUN",
+    "blind_evaluations": 0,
+    "comparisons": {
+      "D-C": null,
+      "E-D": null
+    }
+  }
+}

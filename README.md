@@ -4,6 +4,12 @@ IC-Atlas digital design evaluation with a frozen A/B schedule and CPU-only Docke
 
 本项目研究从规格到最终物理设计数据库的工程交付。实验会同时记录终稿是否合格、智能体如何描述交付状态，以及它引用的证据是否对应最终版本。公开数据按批次分开保存。
 
+## Phase 2B.0R · Qwen4 教师准入与五组实验设计
+
+v3.2 在 H100 上完成 40 步热身和 4 个独立的单步实验。96 对开发现场中，DeepSeek Pro 和 Flash 分别有 75 和 25 条回复通过严格解析，均低于 87 条的准入门槛。v3.3 完成了五组训练核心的离线测试。正式在线蒸馏、独立等量复训及盲评均未启动。
+
+[实验报告](docs/PHASE2B_0R.md) · [汇总数据](docs/phase2b_0r/) · [五组训练核心与离线测试](phase2b_0r/) · [结果校验脚本](check_phase2b_0r.py)
+
 ## Phase 2B v3.1 · Qwen4 单卡开发校准
 
 两位候选教师均未满足准入条件。96 对开发现场中，Pro 纠正 20 个，Flash 纠正 15 个。单张 H100 完成了 4 次开发阶段 SFT 更新，教师目标为零。正式四臂训练和盲测未启动。
